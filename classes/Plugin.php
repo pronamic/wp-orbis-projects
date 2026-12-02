@@ -122,12 +122,12 @@ class Plugin {
 								return null;
 							}
 
-							return \sprintf(
-								'%s. %s - %s ( %s )',
+							return ProjectSelect::format_text(
 								$project_post->project_id,
 								$project_post->customer_name,
 								$project_post->post_title,
-								isset( $project_post->project_logged_time ) ? ( Duration::try_from_seconds( $project_post->project_logged_time )?->format() ?? '' ) . ' / ' . ( Duration::try_from_seconds( $project_post->project_number_seconds )?->format() ?? '' ) : ( Duration::try_from_seconds( $project_post->project_number_seconds )?->format() ?? '' )
+								$project_post->project_logged_time ?? null,
+								$project_post->project_number_seconds
 							);
 						},
 					]
