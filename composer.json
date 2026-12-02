@@ -45,7 +45,7 @@
 	},
 	"require": {
 		"php": ">=8.2",
-		"automattic/jetpack-autoloader": "^3.0",
+		"automattic/jetpack-autoloader": "^6.0",
 		"pronamic/wp-money": "^2.4",
 		"sabre/vobject": "^4.1",
 		"sabre/uri": "^1",
