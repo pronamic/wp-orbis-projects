@@ -86,6 +86,8 @@ class Plugin {
 
 		new TemplateController();
 
+		( new AbilitiesController() )->setup();
+
 		if ( \is_admin() ) {
 			$this->admin = new Admin( $this );
 		} else {
