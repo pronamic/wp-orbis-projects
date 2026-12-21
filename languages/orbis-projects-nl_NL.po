@@ -341,7 +341,7 @@ msgstr "Gefactureerd"
 
 #: admin/page-billing.php:148
 msgid "Timesheet"
-msgstr "Urenregistraties"
+msgstr "Tijdregistraties"
 
 #: admin/page-billing.php:149
 msgid "To Bill"
