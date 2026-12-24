@@ -23,6 +23,7 @@ The plugin registers abilities for the WordPress Abilities API and adds them to 
 | `orbis-projects/update` | Update the fields of a project that are passed. |
 | `orbis-projects/search-templates` | Search project templates. |
 | `orbis-projects/get-template` | A project template with its schedule and a preview of the next project. |
+| `orbis-projects/create-template` | Create and publish a project template, optionally with a schedule. |
 | `orbis-projects/update-template` | Update the fields of a project template that are passed. |
 
 The create and update abilities require an `ai` input with the provider and model of the AI assistant and accept an optional `comment`. Every change is logged as a comment on the project or template and in a revision, both with the AI provider and model as meta (`_orbis_ability_name`, `_orbis_ai_*`). The attribution is not stored on the project template itself, because its meta is copied to the created projects. Changed prices and hourly rates are logged without the amounts, since the comments are visible for users without the `read_orbis_project_price` capability.

@@ -60,6 +60,7 @@ final class ProjectTemplateAbilitiesController {
 	private function mcp_server_tools( array $tools ): array {
 		$tools[] = 'orbis-projects/search-templates';
 		$tools[] = 'orbis-projects/get-template';
+		$tools[] = 'orbis-projects/create-template';
 		$tools[] = 'orbis-projects/update-template';
 
 		return $tools;
@@ -233,6 +234,38 @@ final class ProjectTemplateAbilitiesController {
 		);
 
 		\wp_register_ability(
+			'orbis-projects/create-template',
+			[
+				'label'               => \__( 'Create project template', 'orbis-projects' ),
+				'description'         => \__( 'Creates an Orbis project template, from which projects are created periodically, and publishes it immediately. With both a creation_date and a recurrence, projects are created automatically from the creation date on: confirm the schedule with the user first and check next_project in the output. Without them no projects are created until the schedule is set with orbis-projects/update-template. Every call creates a new template: use orbis-projects/search-templates first to check that the template does not exist yet. Look up the customer with orbis-organizations/search or orbis-persons/search and pass its post_id as customer_post_id. Only pass the details the user gave, do not make up a price, time budget or schedule. Use orbis-projects/create for a single project. A comment with the details is added to the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input.', 'orbis-projects' ),
+				'category'            => 'orbis-projects',
+				'input_schema'        => [
+					'type'                 => 'object',
+					'required'             => [ 'name', 'ai' ],
+					'properties'           => ProjectUpdater::get_create_input_properties( 'orbis_project_tmpl' ),
+					'additionalProperties' => false,
+				],
+				'output_schema'       => [
+					'type'       => 'object',
+					'properties' => [
+						'template' => $template_schema,
+						'comment'  => AuditTrail::get_output_schema(),
+					],
+				],
+				'execute_callback'    => $this->create_template( ... ),
+				'permission_callback' => fn () => \current_user_can( 'publish_posts' ),
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					],
+				],
+			]
+		);
+
+		\wp_register_ability(
 			'orbis-projects/update-template',
 			[
 				'label'               => \__( 'Update project template', 'orbis-projects' ),
@@ -400,6 +433,36 @@ final class ProjectTemplateAbilitiesController {
 		$post = AbilitiesHelper::get_template_post( \is_array( $input ) ? $input : [] );
 
 		return $post instanceof WP_Error ? $post : $this->format_templates( [ $post ], false )[0];
+	}
+
+	/**
+	 * Create project template.
+	 *
+	 * @param mixed $input Input.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function create_template( mixed $input = [] ): array|WP_Error {
+		$result = $this->project_updater->create( 'orbis_project_tmpl', 'orbis-projects/create-template', \is_array( $input ) ? $input : [] );
+
+		if ( $result instanceof WP_Error ) {
+			return $result;
+		}
+
+		$template = $this->get_template( [ 'post_id' => $result['post_id'] ] );
+
+		if ( $template instanceof WP_Error ) {
+			return new WP_Error(
+				'orbis_projects_create_incomplete',
+				/* translators: %d: post ID */
+				\sprintf( \__( 'The project template was created with post ID %d, but it could not be retrieved. Do not create the project template again.', 'orbis-projects' ), $result['post_id'] ),
+				[ 'status' => 500 ]
+			);
+		}
+
+		return [
+			'template' => $template,
+			'comment'  => $result['comment'],
+		];
 	}
 
 	/**

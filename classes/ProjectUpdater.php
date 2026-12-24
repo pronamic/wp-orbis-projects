@@ -18,7 +18,7 @@ use WP_Post;
 /**
  * Project updater class
  *
- * Creates projects and updates projects and project templates from ability input. Every change is
+ * Creates and updates projects and project templates from ability input. Every change is
  * logged as a comment and as a revision with the AI provider and model.
  */
 final class ProjectUpdater {
@@ -51,12 +51,19 @@ final class ProjectUpdater {
 	}
 
 	/**
-	 * Get the JSON schema of the input properties of the create ability.
+	 * Get the JSON schema of the input properties of a create ability.
 	 *
+	 * @param string $post_type Post type.
 	 * @return array<string, mixed>
 	 */
-	public static function get_create_input_properties(): array {
-		$properties = ProjectFields::get_input_properties( 'orbis_project' );
+	public static function get_create_input_properties( string $post_type ): array {
+		$properties = ProjectFields::get_input_properties( $post_type );
+
+		if ( 'orbis_project_tmpl' === $post_type ) {
+			$properties['content']['description'] = \__( 'Description of the created projects. It can contain HTML or block editor markup and the same merge tags as the name.', 'orbis-projects' );
+
+			return $properties + AuditTrail::get_input_properties();
+		}
 
 		$properties['content']['description'] = \__( 'Description of the project. It can contain HTML or block editor markup.', 'orbis-projects' );
 		$properties['status']['description']  = \__( 'Status of the project, only pass "finished" for a project that is already completed.', 'orbis-projects' );
@@ -66,13 +73,14 @@ final class ProjectUpdater {
 	}
 
 	/**
-	 * Create a project.
+	 * Create a project or project template.
 	 *
+	 * @param string       $post_type    Post type, `orbis_project` or `orbis_project_tmpl`.
 	 * @param string       $ability_name Ability name.
 	 * @param array<mixed> $input        Ability input.
 	 * @return array{post_id: int, comment: array{id: int, date: string, author: string, content: string}}|WP_Error
 	 */
-	public function create( string $ability_name, array $input ): array|WP_Error {
+	public function create( string $post_type, string $ability_name, array $input ): array|WP_Error {
 		$attribution = AuditTrail::get_meta( $ability_name, $input );
 
 		if ( $attribution instanceof WP_Error ) {
@@ -80,7 +88,7 @@ final class ProjectUpdater {
 		}
 
 		if ( ! \current_user_can( 'publish_posts' ) ) {
-			return new WP_Error( 'orbis_projects_cannot_create', \__( 'You are not allowed to create projects.', 'orbis-projects' ), [ 'status' => 403 ] );
+			return new WP_Error( 'orbis_projects_cannot_create', \__( 'You are not allowed to create projects or project templates.', 'orbis-projects' ), [ 'status' => 403 ] );
 		}
 
 		$price_error = $this->validate_price_permission( $input );
@@ -90,19 +98,19 @@ final class ProjectUpdater {
 		}
 
 		// The name is required, a missing name gives the same error as an empty name.
-		$values = ProjectFields::get_input_values( 'orbis_project', $input + [ 'name' => '' ] );
+		$values = ProjectFields::get_input_values( $post_type, $input + [ 'name' => '' ] );
 
 		if ( $values instanceof WP_Error ) {
 			return $values;
 		}
 
-		$error = $this->validate_period(
-			$values,
-			$values + [
-				'start_date' => '',
-				'end_date'   => '',
-			]
-		);
+		$fields = ProjectFields::get_meta_fields( $post_type );
+
+		$all_values = $values + \array_fill_keys( \array_keys( $fields ), '' );
+
+		$error = 'orbis_project_tmpl' === $post_type
+			? $this->validate_schedule( $values, $all_values )
+			: $this->validate_period( $values, $all_values );
 
 		if ( null !== $error ) {
 			return $error;
@@ -111,8 +119,8 @@ final class ProjectUpdater {
 		$meta  = [];
 		$lines = [];
 
-		foreach ( ProjectFields::get_meta_fields( 'orbis_project' ) as $key => $field ) {
-			$value = $values[ $key ] ?? '';
+		foreach ( $fields as $key => $field ) {
+			$value = $all_values[ $key ];
 
 			if ( '' === $value ) {
 				continue;
@@ -130,7 +138,7 @@ final class ProjectUpdater {
 		$post_id = \wp_insert_post(
 			\wp_slash(
 				[
-					'post_type'    => 'orbis_project',
+					'post_type'    => $post_type,
 					'post_status'  => 'publish',
 					'post_title'   => $values['name'],
 					'post_content' => $values['content'] ?? '',
@@ -146,7 +154,11 @@ final class ProjectUpdater {
 
 		$this->save_first_revision( $post_id, $attribution );
 
-		$comment = AuditTrail::add( $post_id, \__( 'Project created.', 'orbis-projects' ), $lines, $input, $attribution );
+		$text = 'orbis_project_tmpl' === $post_type
+			? \__( 'Project template created.', 'orbis-projects' )
+			: \__( 'Project created.', 'orbis-projects' );
+
+		$comment = AuditTrail::add( $post_id, $text, $lines, $input, $attribution );
 
 		if ( '1' === ( $values['status'] ?? '' ) ) {
 			\do_action( 'orbis_project_finished_update', $post_id, true );
@@ -179,7 +191,7 @@ final class ProjectUpdater {
 
 		// The schedule of the template changes as well, the same capability is required in the WordPress admin.
 		if ( ! \current_user_can( 'publish_posts' ) || ! \current_user_can( 'edit_post', $template->ID ) ) {
-			return new WP_Error( 'orbis_projects_cannot_create', \__( 'You are not allowed to create projects.', 'orbis-projects' ), [ 'status' => 403 ] );
+			return new WP_Error( 'orbis_projects_cannot_create', \__( 'You are not allowed to create projects or project templates.', 'orbis-projects' ), [ 'status' => 403 ] );
 		}
 
 		if ( null !== AbilitiesHelper::get_meta( $template->ID, '_orbis_archived_at' ) ) {

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T14:31:08+00:00\n"
+"POT-Creation-Date: 2026-12-24T14:33:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: orbis-projects\n"
@@ -254,7 +254,7 @@ msgstr ""
 #: admin/meta-box-project-template-schedule.php:19
 #: classes/AdminProjectTemplatePostType.php:71
 #: classes/ProjectFields.php:114
-#: classes/ProjectUpdater.php:238
+#: classes/ProjectUpdater.php:250
 #: templates/archive-orbis_project_tmpl.php:47
 msgid "Next Creation Date"
 msgstr ""
@@ -501,7 +501,7 @@ msgid "Sort the projects by creation date, modification date or name."
 msgstr ""
 
 #: classes/AbilitiesController.php:193
-#: classes/ProjectTemplateAbilitiesController.php:180
+#: classes/ProjectTemplateAbilitiesController.php:181
 msgid "Sort order. Defaults to ascending for the name and descending for the dates."
 msgstr ""
 
@@ -510,7 +510,7 @@ msgid "Maximum number of projects to return."
 msgstr ""
 
 #: classes/AbilitiesController.php:205
-#: classes/ProjectTemplateAbilitiesController.php:192
+#: classes/ProjectTemplateAbilitiesController.php:193
 msgid "Page of results to return."
 msgstr ""
 
@@ -544,7 +544,7 @@ msgid "The current creation_date from orbis-projects/get-template (YYYY-MM-DD). 
 msgstr ""
 
 #: classes/AbilitiesController.php:319
-#: classes/ProjectTemplateAbilitiesController.php:98
+#: classes/ProjectTemplateAbilitiesController.php:99
 msgid "Date on which the next project is created from this template."
 msgstr ""
 
@@ -654,24 +654,24 @@ msgid "Invalid project template."
 msgstr ""
 
 #: classes/AdminProjectTemplatePostType.php:236
-#: classes/ProjectUpdater.php:186
+#: classes/ProjectUpdater.php:198
 msgid "This project template is archived."
 msgstr ""
 
 #: classes/AdminProjectTemplatePostType.php:242
-#: classes/ProjectUpdater.php:192
+#: classes/ProjectUpdater.php:204
 msgid "This project template has no creation date set."
 msgstr ""
 
 #: classes/AdminProjectTemplatePostType.php:249
-#: classes/ProjectUpdater.php:218
+#: classes/ProjectUpdater.php:230
 msgid "No project was created from this template."
 msgstr ""
 
 #. translators: %s: name of or link to the project or template
 #: classes/AdminProjectTemplatePostType.php:289
-#: classes/ProjectUpdater.php:226
-#: classes/ProjectUpdater.php:235
+#: classes/ProjectUpdater.php:238
+#: classes/ProjectUpdater.php:247
 #, php-format
 msgid "Project created from template: %s."
 msgstr ""
@@ -1214,99 +1214,113 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:81
+#: classes/ProjectTemplateAbilitiesController.php:82
 msgid "HAL links of the project template. Each link has an href and a title that describes what the link is for."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:85
+#: classes/ProjectTemplateAbilitiesController.php:86
 msgid "Name of the project template, can contain merge tags such as {start_date_month}."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:89
+#: classes/ProjectTemplateAbilitiesController.php:90
 msgid "Description of the project template. In orbis-projects/search-templates results this is shortened to a plain text excerpt without markup."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:91
+#: classes/ProjectTemplateAbilitiesController.php:92
 msgid "Customer of the created projects, an organization or person from Orbis Contacts."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:94
+#: classes/ProjectTemplateAbilitiesController.php:95
 msgid "No projects are created from archived project templates."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:102
+#: classes/ProjectTemplateAbilitiesController.php:103
 msgid "Interval between the created projects as relative PHP date format."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:106
+#: classes/ProjectTemplateAbilitiesController.php:107
 msgid "Start date of the created project relative to the creation date."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:110
+#: classes/ProjectTemplateAbilitiesController.php:111
 msgid "End date of the created project relative to the creation date."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:114
+#: classes/ProjectTemplateAbilitiesController.php:115
 msgid "Preview of the next project, null when no project will be created from this template."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:123
+#: classes/ProjectTemplateAbilitiesController.php:124
 msgid "Time budget of the created projects in seconds."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:129
+#: classes/ProjectTemplateAbilitiesController.php:130
 msgid "Price of the created projects, null when it is not set or the current user may not see project prices."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:151
+#: classes/ProjectTemplateAbilitiesController.php:152
 msgid "Search project templates"
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:152
+#: classes/ProjectTemplateAbilitiesController.php:153
 msgid "Searches Orbis project templates, from which projects are created periodically, and returns the matching templates with their customer, schedule and time budget. Archived templates are left out by default. Use orbis-projects/get-template for the full description and billing details, and orbis-projects/search for the projects themselves."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:160
+#: classes/ProjectTemplateAbilitiesController.php:161
 msgid "Search term, matched against the name of the project template and the customer name."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:164
+#: classes/ProjectTemplateAbilitiesController.php:165
 msgid "Limit the results to archived (true) or not archived (false) project templates, null for both."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:169
+#: classes/ProjectTemplateAbilitiesController.php:170
 msgid "Limit the results to project templates of this customer: the post ID of the organization or person, for example the post_id in the orbis-organizations/search output."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:174
+#: classes/ProjectTemplateAbilitiesController.php:175
 msgid "Sort the project templates by creation date of the template, modification date or name."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:185
+#: classes/ProjectTemplateAbilitiesController.php:186
 msgid "Maximum number of project templates to return."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:220
+#: classes/ProjectTemplateAbilitiesController.php:221
 msgid "Get project template"
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:221
+#: classes/ProjectTemplateAbilitiesController.php:222
 msgid "Returns a single Orbis project template with the full description, billing details, schedule and a preview of the next project. Pass exactly one of post_id or url."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:238
+#: classes/ProjectTemplateAbilitiesController.php:239
+msgid "Create project template"
+msgstr ""
+
+#: classes/ProjectTemplateAbilitiesController.php:240
+msgid "Creates an Orbis project template, from which projects are created periodically, and publishes it immediately. With both a creation_date and a recurrence, projects are created automatically from the creation date on: confirm the schedule with the user first and check next_project in the output. Without them no projects are created until the schedule is set with orbis-projects/update-template. Every call creates a new template: use orbis-projects/search-templates first to check that the template does not exist yet. Look up the customer with orbis-organizations/search or orbis-persons/search and pass its post_id as customer_post_id. Only pass the details the user gave, do not make up a price, time budget or schedule. Use orbis-projects/create for a single project. A comment with the details is added to the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input."
+msgstr ""
+
+#: classes/ProjectTemplateAbilitiesController.php:271
 msgid "Update project template"
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:239
+#: classes/ProjectTemplateAbilitiesController.php:272
 msgid "Updates an Orbis project template. Pass exactly one of post_id or url. The changes apply to projects that are created from the template from now on, existing projects do not change. Only the fields in the input are changed, so only pass the fields the user asked to change. Get the template with orbis-projects/get-template first, pass its modified as expected_modified and check next_project in the output after changing the schedule. The change is kept in the revisions of the template and a comment with the old and new values is added to the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:487
+#. translators: %d: post ID
+#: classes/ProjectTemplateAbilitiesController.php:457
+#, php-format
+msgid "The project template was created with post ID %d, but it could not be retrieved. Do not create the project template again."
+msgstr ""
+
+#: classes/ProjectTemplateAbilitiesController.php:550
 msgid "Orbis page of this project template. Show this link to the user so they can open the project template directly."
 msgstr ""
 
-#: classes/ProjectTemplateAbilitiesController.php:488
+#: classes/ProjectTemplateAbilitiesController.php:551
 msgid "WordPress admin page to edit this project template."
 msgstr ""
 
@@ -1314,75 +1328,83 @@ msgstr ""
 msgid "The modified date from the get ability. The update is refused when there was a change in the meantime."
 msgstr ""
 
-#: classes/ProjectUpdater.php:61
+#: classes/ProjectUpdater.php:63
+msgid "Description of the created projects. It can contain HTML or block editor markup and the same merge tags as the name."
+msgstr ""
+
+#: classes/ProjectUpdater.php:68
 msgid "Description of the project. It can contain HTML or block editor markup."
 msgstr ""
 
-#: classes/ProjectUpdater.php:62
+#: classes/ProjectUpdater.php:69
 msgid "Status of the project, only pass \"finished\" for a project that is already completed."
 msgstr ""
 
-#: classes/ProjectUpdater.php:83
-#: classes/ProjectUpdater.php:182
-msgid "You are not allowed to create projects."
+#: classes/ProjectUpdater.php:91
+#: classes/ProjectUpdater.php:194
+msgid "You are not allowed to create projects or project templates."
 msgstr ""
 
-#: classes/ProjectUpdater.php:149
+#: classes/ProjectUpdater.php:158
+msgid "Project template created."
+msgstr ""
+
+#: classes/ProjectUpdater.php:159
 msgid "Project created."
 msgstr ""
 
-#: classes/ProjectUpdater.php:196
+#: classes/ProjectUpdater.php:208
 msgid "This project template has no recurrence set."
 msgstr ""
 
 #. translators: 1: expected creation date, 2: current creation date
-#: classes/ProjectUpdater.php:207
+#: classes/ProjectUpdater.php:219
 #, php-format
 msgid "The next creation date of the project template is not %1$s but %2$s, the project may already have been created. Get the template again and check with the user before creating another project."
 msgstr ""
 
-#: classes/ProjectUpdater.php:291
+#: classes/ProjectUpdater.php:303
 msgid "You are not allowed to change project prices."
 msgstr ""
 
-#: classes/ProjectUpdater.php:328
+#: classes/ProjectUpdater.php:340
 msgid "You are not allowed to edit this project or project template."
 msgstr ""
 
 #. translators: 1: expected modification date, 2: current modification date
-#: classes/ProjectUpdater.php:344
+#: classes/ProjectUpdater.php:356
 #, php-format
 msgid "There was a change after %1$s (last change: %2$s). Get the current version again and apply the change to that version."
 msgstr ""
 
-#: classes/ProjectUpdater.php:359
+#: classes/ProjectUpdater.php:371
 msgid "No fields to update, pass at least one field."
 msgstr ""
 
-#: classes/ProjectUpdater.php:394
-#: classes/ProjectUpdater.php:447
+#: classes/ProjectUpdater.php:406
+#: classes/ProjectUpdater.php:459
 msgid "The end date can not be before the start date."
 msgstr ""
 
-#: classes/ProjectUpdater.php:411
+#: classes/ProjectUpdater.php:423
 msgid "The next creation date can not be in the past."
 msgstr ""
 
 #. translators: %s: date modifier
-#: classes/ProjectUpdater.php:421
+#: classes/ProjectUpdater.php:433
 #, php-format
 msgid "\"%s\" is not a valid relative date, use for example \"+1 month\"."
 msgstr ""
 
-#: classes/ProjectUpdater.php:436
+#: classes/ProjectUpdater.php:448
 msgid "The recurrence must move the creation date forward, use for example \"+1 month\"."
 msgstr ""
 
-#: classes/ProjectUpdater.php:532
+#: classes/ProjectUpdater.php:544
 msgid "Project template updated."
 msgstr ""
 
-#: classes/ProjectUpdater.php:533
+#: classes/ProjectUpdater.php:545
 msgid "Project updated."
 msgstr ""
 

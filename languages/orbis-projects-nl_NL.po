@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-09-08T12:57:11+00:00\n"
-"PO-Revision-Date: 2026-12-24T14:31:08+00:00\n"
+"PO-Revision-Date: 2026-12-24T14:33:58+00:00\n"
 "Language: nl_NL\n"
 "X-Generator: Poedit 3.9\n"
 "X-Poedit-SourceCharset: UTF-8\n"
@@ -253,7 +253,7 @@ msgstr "Eindfactuurnummer"
 #: admin/meta-box-project-template-schedule.php:19
 #: classes/AdminProjectTemplatePostType.php:71
 #: classes/ProjectFields.php:114
-#: classes/ProjectUpdater.php:238
+#: classes/ProjectUpdater.php:250
 #: templates/archive-orbis_project_tmpl.php:47
 msgid "Next Creation Date"
 msgstr "Volgende aanmaakdatum"
@@ -500,7 +500,7 @@ msgid "Sort the projects by creation date, modification date or name."
 msgstr "Sorteer de projecten op aanmaakdatum, wijzigingsdatum of naam."
 
 #: classes/AbilitiesController.php:193
-#: classes/ProjectTemplateAbilitiesController.php:180
+#: classes/ProjectTemplateAbilitiesController.php:181
 msgid "Sort order. Defaults to ascending for the name and descending for the dates."
 msgstr "Sorteervolgorde. Standaard oplopend voor de naam en aflopend voor de datums."
 
@@ -509,7 +509,7 @@ msgid "Maximum number of projects to return."
 msgstr "Maximaal aantal projecten om terug te geven."
 
 #: classes/AbilitiesController.php:205
-#: classes/ProjectTemplateAbilitiesController.php:192
+#: classes/ProjectTemplateAbilitiesController.php:193
 msgid "Page of results to return."
 msgstr "Pagina met resultaten om terug te geven."
 
@@ -543,7 +543,7 @@ msgid "The current creation_date from orbis-projects/get-template (YYYY-MM-DD). 
 msgstr "De huidige creation_date uit orbis-projects/get-template (JJJJ-MM-DD). Het project wordt niet aangemaakt als het sjabloon een andere aanmaakdatum heeft, zodat een herhaalde aanroep geen tweede project aanmaakt."
 
 #: classes/AbilitiesController.php:319
-#: classes/ProjectTemplateAbilitiesController.php:98
+#: classes/ProjectTemplateAbilitiesController.php:99
 msgid "Date on which the next project is created from this template."
 msgstr "Datum waarop het volgende project vanuit dit sjabloon wordt aangemaakt."
 
@@ -653,24 +653,24 @@ msgid "Invalid project template."
 msgstr "Ongeldig projectsjabloon."
 
 #: classes/AdminProjectTemplatePostType.php:236
-#: classes/ProjectUpdater.php:186
+#: classes/ProjectUpdater.php:198
 msgid "This project template is archived."
 msgstr "Dit projectsjabloon is gearchiveerd."
 
 #: classes/AdminProjectTemplatePostType.php:242
-#: classes/ProjectUpdater.php:192
+#: classes/ProjectUpdater.php:204
 msgid "This project template has no creation date set."
 msgstr "Voor dit projectsjabloon is geen aanmaakdatum ingesteld."
 
 #: classes/AdminProjectTemplatePostType.php:249
-#: classes/ProjectUpdater.php:218
+#: classes/ProjectUpdater.php:230
 msgid "No project was created from this template."
 msgstr "Er is geen project aangemaakt vanuit dit sjabloon."
 
 #. translators: %s: name of or link to the project or template
 #: classes/AdminProjectTemplatePostType.php:289
-#: classes/ProjectUpdater.php:226
-#: classes/ProjectUpdater.php:235
+#: classes/ProjectUpdater.php:238
+#: classes/ProjectUpdater.php:247
 #, php-format
 msgid "Project created from template: %s."
 msgstr "Project aangemaakt vanuit sjabloon: %s."
@@ -1213,99 +1213,113 @@ msgstr "Nee"
 msgid "Open"
 msgstr "Open"
 
-#: classes/ProjectTemplateAbilitiesController.php:81
+#: classes/ProjectTemplateAbilitiesController.php:82
 msgid "HAL links of the project template. Each link has an href and a title that describes what the link is for."
 msgstr "HAL-links van het projectsjabloon. Elke link heeft een href en een titel die beschrijft waar de link voor is."
 
-#: classes/ProjectTemplateAbilitiesController.php:85
+#: classes/ProjectTemplateAbilitiesController.php:86
 msgid "Name of the project template, can contain merge tags such as {start_date_month}."
 msgstr "Naam van het projectsjabloon, kan samenvoegtags bevatten zoals {start_date_month}."
 
-#: classes/ProjectTemplateAbilitiesController.php:89
+#: classes/ProjectTemplateAbilitiesController.php:90
 msgid "Description of the project template. In orbis-projects/search-templates results this is shortened to a plain text excerpt without markup."
 msgstr "Beschrijving van het projectsjabloon. In de resultaten van orbis-projects/search-templates is dit ingekort tot een fragment in platte tekst zonder opmaak."
 
-#: classes/ProjectTemplateAbilitiesController.php:91
+#: classes/ProjectTemplateAbilitiesController.php:92
 msgid "Customer of the created projects, an organization or person from Orbis Contacts."
 msgstr "Klant van de aangemaakte projecten, een organisatie of persoon uit Orbis Contacts."
 
-#: classes/ProjectTemplateAbilitiesController.php:94
+#: classes/ProjectTemplateAbilitiesController.php:95
 msgid "No projects are created from archived project templates."
 msgstr "Vanuit gearchiveerde projectsjablonen worden geen projecten aangemaakt."
 
-#: classes/ProjectTemplateAbilitiesController.php:102
+#: classes/ProjectTemplateAbilitiesController.php:103
 msgid "Interval between the created projects as relative PHP date format."
 msgstr "Interval tussen de aangemaakte projecten als relatieve PHP-datumnotatie."
 
-#: classes/ProjectTemplateAbilitiesController.php:106
+#: classes/ProjectTemplateAbilitiesController.php:107
 msgid "Start date of the created project relative to the creation date."
 msgstr "Startdatum van het aangemaakte project ten opzichte van de aanmaakdatum."
 
-#: classes/ProjectTemplateAbilitiesController.php:110
+#: classes/ProjectTemplateAbilitiesController.php:111
 msgid "End date of the created project relative to the creation date."
 msgstr "Einddatum van het aangemaakte project ten opzichte van de aanmaakdatum."
 
-#: classes/ProjectTemplateAbilitiesController.php:114
+#: classes/ProjectTemplateAbilitiesController.php:115
 msgid "Preview of the next project, null when no project will be created from this template."
 msgstr "Voorbeeld van het volgende project, null als er geen project vanuit dit sjabloon wordt aangemaakt."
 
-#: classes/ProjectTemplateAbilitiesController.php:123
+#: classes/ProjectTemplateAbilitiesController.php:124
 msgid "Time budget of the created projects in seconds."
 msgstr "Tijdsbudget van de aangemaakte projecten in seconden."
 
-#: classes/ProjectTemplateAbilitiesController.php:129
+#: classes/ProjectTemplateAbilitiesController.php:130
 msgid "Price of the created projects, null when it is not set or the current user may not see project prices."
 msgstr "Prijs van de aangemaakte projecten, null als deze niet is ingesteld of als de huidige gebruiker projectprijzen niet mag zien."
 
-#: classes/ProjectTemplateAbilitiesController.php:151
+#: classes/ProjectTemplateAbilitiesController.php:152
 msgid "Search project templates"
 msgstr "Projectsjablonen zoeken"
 
-#: classes/ProjectTemplateAbilitiesController.php:152
+#: classes/ProjectTemplateAbilitiesController.php:153
 msgid "Searches Orbis project templates, from which projects are created periodically, and returns the matching templates with their customer, schedule and time budget. Archived templates are left out by default. Use orbis-projects/get-template for the full description and billing details, and orbis-projects/search for the projects themselves."
 msgstr "Zoekt Orbis-projectsjablonen, waaruit periodiek projecten worden aangemaakt, en geeft de gevonden sjablonen terug met hun klant, schema en tijdsbudget. Gearchiveerde sjablonen worden standaard weggelaten. Gebruik orbis-projects/get-template voor de volledige beschrijving en factureringsgegevens, en orbis-projects/search voor de projecten zelf."
 
-#: classes/ProjectTemplateAbilitiesController.php:160
+#: classes/ProjectTemplateAbilitiesController.php:161
 msgid "Search term, matched against the name of the project template and the customer name."
 msgstr "Zoekterm, vergeleken met de naam van het projectsjabloon en de klantnaam."
 
-#: classes/ProjectTemplateAbilitiesController.php:164
+#: classes/ProjectTemplateAbilitiesController.php:165
 msgid "Limit the results to archived (true) or not archived (false) project templates, null for both."
 msgstr "Beperk de resultaten tot gearchiveerde (true) of niet-gearchiveerde (false) projectsjablonen, null voor beide."
 
-#: classes/ProjectTemplateAbilitiesController.php:169
+#: classes/ProjectTemplateAbilitiesController.php:170
 msgid "Limit the results to project templates of this customer: the post ID of the organization or person, for example the post_id in the orbis-organizations/search output."
 msgstr "Beperk de resultaten tot projectsjablonen van deze klant: het bericht-ID van de organisatie of persoon, bijvoorbeeld de post_id in de uitvoer van orbis-organizations/search."
 
-#: classes/ProjectTemplateAbilitiesController.php:174
+#: classes/ProjectTemplateAbilitiesController.php:175
 msgid "Sort the project templates by creation date of the template, modification date or name."
 msgstr "Sorteer de projectsjablonen op aanmaakdatum van het sjabloon, wijzigingsdatum of naam."
 
-#: classes/ProjectTemplateAbilitiesController.php:185
+#: classes/ProjectTemplateAbilitiesController.php:186
 msgid "Maximum number of project templates to return."
 msgstr "Maximaal aantal projectsjablonen om terug te geven."
 
-#: classes/ProjectTemplateAbilitiesController.php:220
+#: classes/ProjectTemplateAbilitiesController.php:221
 msgid "Get project template"
 msgstr "Projectsjabloon ophalen"
 
-#: classes/ProjectTemplateAbilitiesController.php:221
+#: classes/ProjectTemplateAbilitiesController.php:222
 msgid "Returns a single Orbis project template with the full description, billing details, schedule and a preview of the next project. Pass exactly one of post_id or url."
 msgstr "Geeft een enkel Orbis-projectsjabloon terug met de volledige beschrijving, factureringsgegevens, het schema en een voorbeeld van het volgende project. Geef precies één van post_id of url mee."
 
-#: classes/ProjectTemplateAbilitiesController.php:238
+#: classes/ProjectTemplateAbilitiesController.php:239
+msgid "Create project template"
+msgstr "Projectsjabloon aanmaken"
+
+#: classes/ProjectTemplateAbilitiesController.php:240
+msgid "Creates an Orbis project template, from which projects are created periodically, and publishes it immediately. With both a creation_date and a recurrence, projects are created automatically from the creation date on: confirm the schedule with the user first and check next_project in the output. Without them no projects are created until the schedule is set with orbis-projects/update-template. Every call creates a new template: use orbis-projects/search-templates first to check that the template does not exist yet. Look up the customer with orbis-organizations/search or orbis-persons/search and pass its post_id as customer_post_id. Only pass the details the user gave, do not make up a price, time budget or schedule. Use orbis-projects/create for a single project. A comment with the details is added to the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input."
+msgstr "Maakt een Orbis-projectsjabloon aan, waaruit periodiek projecten worden aangemaakt, en publiceert het direct. Met zowel een creation_date als een recurrence worden er vanaf de aanmaakdatum automatisch projecten aangemaakt: laat de gebruiker het schema eerst bevestigen en controleer next_project in de uitvoer. Zonder deze velden worden er geen projecten aangemaakt totdat het schema is ingesteld met orbis-projects/update-template. Elke aanroep maakt een nieuw sjabloon aan: controleer eerst met orbis-projects/search-templates of het sjabloon nog niet bestaat. Zoek de klant op met orbis-organizations/search of orbis-persons/search en geef de post_id daarvan mee als customer_post_id. Geef alleen de gegevens mee die de gebruiker heeft gegeven, verzin geen prijs, tijdsbudget of schema. Gebruik orbis-projects/create voor een los project. Aan het sjabloon wordt een reactie toegevoegd met de gegevens, met de AI-provider en het AI-model. AI-assistenten moeten altijd hun AI-provider en -model meegeven in de ai-invoer."
+
+#: classes/ProjectTemplateAbilitiesController.php:271
 msgid "Update project template"
 msgstr "Projectsjabloon wijzigen"
 
-#: classes/ProjectTemplateAbilitiesController.php:239
+#: classes/ProjectTemplateAbilitiesController.php:272
 msgid "Updates an Orbis project template. Pass exactly one of post_id or url. The changes apply to projects that are created from the template from now on, existing projects do not change. Only the fields in the input are changed, so only pass the fields the user asked to change. Get the template with orbis-projects/get-template first, pass its modified as expected_modified and check next_project in the output after changing the schedule. The change is kept in the revisions of the template and a comment with the old and new values is added to the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input."
 msgstr "Wijzigt een Orbis-projectsjabloon. Geef precies één van post_id of url mee. De wijzigingen gelden voor projecten die vanaf nu vanuit het sjabloon worden aangemaakt, bestaande projecten veranderen niet. Alleen de velden in de invoer worden gewijzigd, geef dus alleen de velden mee die de gebruiker wil wijzigen. Haal het sjabloon eerst op met orbis-projects/get-template, geef de modified daarvan mee als expected_modified en controleer next_project in de uitvoer na het wijzigen van het schema. De wijziging wordt bewaard in de revisies van het sjabloon en aan het sjabloon wordt een reactie toegevoegd met de oude en nieuwe waarden, met de AI-provider en het AI-model. AI-assistenten moeten altijd hun AI-provider en -model meegeven in de ai-invoer."
 
-#: classes/ProjectTemplateAbilitiesController.php:487
+#. translators: %d: post ID
+#: classes/ProjectTemplateAbilitiesController.php:457
+#, php-format
+msgid "The project template was created with post ID %d, but it could not be retrieved. Do not create the project template again."
+msgstr "Het projectsjabloon is aangemaakt met bericht-ID %d, maar kon niet worden opgehaald. Maak het projectsjabloon niet opnieuw aan."
+
+#: classes/ProjectTemplateAbilitiesController.php:550
 msgid "Orbis page of this project template. Show this link to the user so they can open the project template directly."
 msgstr "Orbis-pagina van dit projectsjabloon. Toon deze link aan de gebruiker, zodat die het projectsjabloon direct kan openen."
 
-#: classes/ProjectTemplateAbilitiesController.php:488
+#: classes/ProjectTemplateAbilitiesController.php:551
 msgid "WordPress admin page to edit this project template."
 msgstr "WordPress-beheerpagina om dit projectsjabloon te bewerken."
 
@@ -1313,75 +1327,83 @@ msgstr "WordPress-beheerpagina om dit projectsjabloon te bewerken."
 msgid "The modified date from the get ability. The update is refused when there was a change in the meantime."
 msgstr "De modified-datum van de get-ability. De wijziging wordt geweigerd als er in de tussentijd iets is gewijzigd."
 
-#: classes/ProjectUpdater.php:61
+#: classes/ProjectUpdater.php:63
+msgid "Description of the created projects. It can contain HTML or block editor markup and the same merge tags as the name."
+msgstr "Beschrijving van de aangemaakte projecten. Deze kan HTML of blokeditor-markup bevatten en dezelfde samenvoegtags als de naam."
+
+#: classes/ProjectUpdater.php:68
 msgid "Description of the project. It can contain HTML or block editor markup."
 msgstr "Beschrijving van het project. Deze kan HTML of blokeditor-markup bevatten."
 
-#: classes/ProjectUpdater.php:62
+#: classes/ProjectUpdater.php:69
 msgid "Status of the project, only pass \"finished\" for a project that is already completed."
 msgstr "Status van het project, geef alleen \"finished\" mee voor een project dat al is afgerond."
 
-#: classes/ProjectUpdater.php:83
-#: classes/ProjectUpdater.php:182
-msgid "You are not allowed to create projects."
-msgstr "Je mag geen projecten aanmaken."
+#: classes/ProjectUpdater.php:91
+#: classes/ProjectUpdater.php:194
+msgid "You are not allowed to create projects or project templates."
+msgstr "Je mag geen projecten of projectsjablonen aanmaken."
 
-#: classes/ProjectUpdater.php:149
+#: classes/ProjectUpdater.php:158
+msgid "Project template created."
+msgstr "Projectsjabloon aangemaakt."
+
+#: classes/ProjectUpdater.php:159
 msgid "Project created."
 msgstr "Project aangemaakt."
 
-#: classes/ProjectUpdater.php:196
+#: classes/ProjectUpdater.php:208
 msgid "This project template has no recurrence set."
 msgstr "Dit projectsjabloon heeft geen herhaling."
 
 #. translators: 1: expected creation date, 2: current creation date
-#: classes/ProjectUpdater.php:207
+#: classes/ProjectUpdater.php:219
 #, php-format
 msgid "The next creation date of the project template is not %1$s but %2$s, the project may already have been created. Get the template again and check with the user before creating another project."
 msgstr "De volgende aanmaakdatum van het projectsjabloon is niet %1$s maar %2$s, het project is mogelijk al aangemaakt. Haal het sjabloon opnieuw op en overleg met de gebruiker voordat je nog een project aanmaakt."
 
-#: classes/ProjectUpdater.php:291
+#: classes/ProjectUpdater.php:303
 msgid "You are not allowed to change project prices."
 msgstr "Je mag projectprijzen niet wijzigen."
 
-#: classes/ProjectUpdater.php:328
+#: classes/ProjectUpdater.php:340
 msgid "You are not allowed to edit this project or project template."
 msgstr "Je mag dit project of projectsjabloon niet bewerken."
 
 #. translators: 1: expected modification date, 2: current modification date
-#: classes/ProjectUpdater.php:344
+#: classes/ProjectUpdater.php:356
 #, php-format
 msgid "There was a change after %1$s (last change: %2$s). Get the current version again and apply the change to that version."
 msgstr "Er is een wijziging gedaan na %1$s (laatste wijziging: %2$s). Haal de huidige versie opnieuw op en pas de wijziging toe op die versie."
 
-#: classes/ProjectUpdater.php:359
+#: classes/ProjectUpdater.php:371
 msgid "No fields to update, pass at least one field."
 msgstr "Geen velden om te wijzigen, geef minstens één veld mee."
 
-#: classes/ProjectUpdater.php:394
-#: classes/ProjectUpdater.php:447
+#: classes/ProjectUpdater.php:406
+#: classes/ProjectUpdater.php:459
 msgid "The end date can not be before the start date."
 msgstr "De einddatum mag niet voor de startdatum liggen."
 
-#: classes/ProjectUpdater.php:411
+#: classes/ProjectUpdater.php:423
 msgid "The next creation date can not be in the past."
 msgstr "De volgende aanmaakdatum mag niet in het verleden liggen."
 
 #. translators: %s: date modifier
-#: classes/ProjectUpdater.php:421
+#: classes/ProjectUpdater.php:433
 #, php-format
 msgid "\"%s\" is not a valid relative date, use for example \"+1 month\"."
 msgstr "\"%s\" is geen geldige relatieve datum, gebruik bijvoorbeeld \"+1 month\"."
 
-#: classes/ProjectUpdater.php:436
+#: classes/ProjectUpdater.php:448
 msgid "The recurrence must move the creation date forward, use for example \"+1 month\"."
 msgstr "De herhaling moet de aanmaakdatum vooruit zetten, gebruik bijvoorbeeld \"+1 month\"."
 
-#: classes/ProjectUpdater.php:532
+#: classes/ProjectUpdater.php:544
 msgid "Project template updated."
 msgstr "Projectsjabloon gewijzigd."
 
-#: classes/ProjectUpdater.php:533
+#: classes/ProjectUpdater.php:545
 msgid "Project updated."
 msgstr "Project gewijzigd."
 

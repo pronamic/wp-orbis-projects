@@ -268,7 +268,7 @@ final class AbilitiesController {
 				'input_schema'        => [
 					'type'                 => 'object',
 					'required'             => [ 'name', 'ai' ],
-					'properties'           => ProjectUpdater::get_create_input_properties(),
+					'properties'           => ProjectUpdater::get_create_input_properties( 'orbis_project' ),
 					'additionalProperties' => false,
 				],
 				'output_schema'       => [
@@ -469,7 +469,7 @@ final class AbilitiesController {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private function create_project( mixed $input = [] ): array|WP_Error {
-		$result = $this->project_updater->create( 'orbis-projects/create', \is_array( $input ) ? $input : [] );
+		$result = $this->project_updater->create( 'orbis_project', 'orbis-projects/create', \is_array( $input ) ? $input : [] );
 
 		return $result instanceof WP_Error ? $result : $this->get_created_output( $result );
 	}
