@@ -8,13 +8,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-09-08T12:57:11+00:00\n"
-"PO-Revision-Date: 2026-11-23T11:19:53+00:00\n"
+"PO-Revision-Date: 2026-12-24T09:55:28+00:00\n"
 "Language: nl_NL\n"
 "X-Generator: Poedit 3.9\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 
 #. Plugin Name of the plugin
 #: orbis-projects.php:11
+#: classes/AbilitiesController.php:73
 msgid "Orbis Projects"
 msgstr "Orbis Projects"
 
@@ -48,12 +49,15 @@ msgstr "Orbis ID"
 #: admin/meta-box-project-details.php:84
 #: admin/page-billing.php:144
 #: classes/AdminProjectPostType.php:52
+#: classes/ProjectFields.php:41
 #: templates/archive-orbis_project.php:35
+#: templates/archive-orbis_project_tmpl.php:37
 #: templates/projects-table-view.php:32
 #: templates/projects-without-agreement.php:31
 #: templates/report-invoices.php:79
 #: templates/search-form-advanced.php:26
 #: templates/single-orbis_project.php:105
+#: templates/single-orbis_project_tmpl.php:90
 msgid "Customer"
 msgstr "Klant"
 
@@ -63,7 +67,9 @@ msgstr "Activeer de Orbis Contacts-plugin om een klant aan dit project te koppel
 
 #: admin/meta-box-project-details.php:115
 #: classes/AdminProjectPostType.php:53
+#: classes/ProjectFields.php:46
 #: templates/archive-orbis_project.php:40
+#: templates/archive-orbis_project_tmpl.php:42
 #: templates/customer-projects.php:44
 msgid "Price"
 msgstr "Prijs"
@@ -73,6 +79,7 @@ msgid "Hourly rate × time:"
 msgstr "Uurtarief × tijd:"
 
 #: admin/meta-box-project-details.php:128
+#: classes/ProjectFields.php:51
 msgid "Hourly Rate"
 msgstr "Uurtarief"
 
@@ -81,7 +88,9 @@ msgstr "Uurtarief"
 #: admin/page-billing.php:166
 #: admin/page-billing.php:172
 #: classes/AdminProjectPostType.php:54
+#: classes/ProjectFields.php:56
 #: templates/archive-orbis_project.php:44
+#: templates/archive-orbis_project_tmpl.php:46
 #: templates/customer-projects.php:48
 msgid "Time"
 msgstr "Tijd"
@@ -115,6 +124,7 @@ msgid "If you received the agreement by mail print the complete mail conversatio
 msgstr "Als je een akkoord per e-mail hebt ontvangen print dan de complete e-mail conversatie uit met een PDF-printer."
 
 #: admin/meta-box-project-details.php:170
+#: classes/ProjectFields.php:457
 #: templates/single-orbis_project.php:168
 msgid "Finished"
 msgstr "Afgerond"
@@ -124,8 +134,10 @@ msgid "Project is finished"
 msgstr "Project is afgerond"
 
 #: admin/meta-box-project-details.php:184
+#: classes/ProjectFields.php:61
 #: templates/projects-table-view.php:45
 #: templates/single-orbis_project.php:188
+#: templates/single-orbis_project_tmpl.php:135
 msgid "Invoicable"
 msgstr "Factureerbaar"
 
@@ -134,6 +146,7 @@ msgid "Project is invoicable"
 msgstr "Project is factureerbaar"
 
 #: admin/meta-box-project-details.php:198
+#: classes/ProjectFields.php:66
 msgid "Billability"
 msgstr "Declarabiliteit"
 
@@ -142,22 +155,26 @@ msgid "— Select Billability —"
 msgstr "— Selecteer declarabiliteit —"
 
 #: admin/meta-box-project-details.php:206
+#: classes/ProjectFields.php:159
 msgctxt "billability"
 msgid "Billable"
 msgstr "Declarabel"
 
 #: admin/meta-box-project-details.php:207
+#: classes/ProjectFields.php:160
 msgctxt "billability"
 msgid "Non-billable"
 msgstr "Niet-declarabel"
 
 #: admin/meta-box-project-details.php:208
+#: classes/ProjectFields.php:161
 msgctxt "billability"
 msgid "Excluded"
 msgstr "Uitgesloten"
 
 #: admin/meta-box-project-details.php:232
 #: admin/page-billing.php:159
+#: classes/ProjectFields.php:71
 msgid "Billing method"
 msgstr "Facturatiemethode"
 
@@ -170,6 +187,7 @@ msgid "Time and materials: all registered time is billable at the hourly rate. F
 msgstr "Nacalculatie: alle geregistreerde tijd is declarabel tegen het uurtarief. Vaste prijs: de prijs wordt gefactureerd, geregistreerde tijd binnen de beschikbare tijd is declarabel."
 
 #: admin/meta-box-project-details.php:262
+#: classes/ProjectFields.php:76
 msgid "Billing schedule"
 msgstr "Factuurmoment"
 
@@ -187,17 +205,21 @@ msgid "Project is invoiced"
 msgstr "Project is gefactureerd"
 
 #: admin/meta-box-project-details.php:305
+#: classes/ProjectFields.php:81
 #: templates/projects-table-view.php:107
 msgid "Invoice reference"
 msgstr "Factuurreferentie"
 
 #: admin/meta-box-project-details.php:313
+#: classes/ProjectFields.php:86
 #: templates/single-orbis_project.php:227
+#: templates/single-orbis_project_tmpl.php:174
 msgid "Invoice Line Description"
 msgstr "Factuurregelbeschrijving"
 
 #: admin/meta-box-project-details.php:328
 #: templates/single-orbis_project.php:217
+#: templates/single-orbis_project_tmpl.php:164
 msgid "Payment Method"
 msgstr "Betaalmethode"
 
@@ -230,19 +252,26 @@ msgstr "Eindfactuurnummer"
 
 #: admin/meta-box-project-template-schedule.php:19
 #: classes/AdminProjectTemplatePostType.php:71
+#: classes/ProjectFields.php:114
+#: templates/archive-orbis_project_tmpl.php:47
 msgid "Next Creation Date"
 msgstr "Volgende aanmaakdatum"
 
 #: admin/meta-box-project-template-schedule.php:23
 #: classes/AdminProjectTemplatePostType.php:72
+#: classes/ProjectFields.php:120
+#: templates/archive-orbis_project_tmpl.php:48
+#: templates/project-template-schedule.php:37
 msgid "Recurrence"
 msgstr "Herhaling"
 
 #: admin/meta-box-project-template-schedule.php:27
+#: classes/ProjectFields.php:126
 msgid "Start Date Offset"
 msgstr "Startdatumverschuiving"
 
 #: admin/meta-box-project-template-schedule.php:31
+#: classes/ProjectFields.php:132
 msgid "End Date Offset"
 msgstr "Einddatumverschuiving"
 
@@ -253,30 +282,40 @@ msgstr "Einddatumverschuiving"
 #: admin/meta-box-project-template-schedule.php:62
 #: admin/meta-box-project-template-schedule.php:99
 #: classes/AdminProjectTemplatePostType.php:89
+#: templates/project-template-schedule.php:29
+#: templates/project-template-schedule.php:38
 msgid "N/A"
 msgstr "n.v.t."
 
 #: admin/meta-box-project-template-schedule.php:44
 #: classes/AdminProjectTemplatePostType.php:70
+#: templates/project-template-schedule.php:33
 msgid "Next Project"
 msgstr "Volgend project"
 
 #: admin/meta-box-project-template-schedule.php:49
+#: templates/project-template-schedule.php:40
 msgid "Creation Date"
 msgstr "Aanmaakdatum"
 
 #: admin/meta-box-project-template-schedule.php:53
 #: classes/AdminProjectPostType.php:51
 #: classes/AdminProjectTemplatePostType.php:69
+#: classes/ProjectFields.php:147
+#: templates/project-template-schedule.php:45
 #: templates/projects-without-agreement.php:32
 msgid "Title"
 msgstr "Titel"
 
 #: admin/meta-box-project-template-schedule.php:57
+#: classes/ProjectFields.php:100
+#: templates/project-template-schedule.php:48
 msgid "Start Date"
 msgstr "Startdatum"
 
 #: admin/meta-box-project-template-schedule.php:61
+#: classes/ProjectFields.php:106
+#: templates/project-template-schedule.php:51
 msgid "End Date"
 msgstr "Einddatum"
 
@@ -313,15 +352,15 @@ msgstr "Het factureringsoverzicht kan niet worden weergegeven omdat de volgende 
 #: admin/page-billing.php:139
 #: classes/ContentTypes.php:28
 #: classes/ContentTypes.php:30
-#: classes/Plugin.php:289
-#: classes/TemplateController.php:152
-#: classes/TemplateController.php:180
+#: classes/Plugin.php:296
+#: classes/TemplateController.php:161
+#: classes/TemplateController.php:189
 msgid "Projects"
 msgstr "Projecten"
 
 #: admin/page-billing.php:145
 #: classes/ContentTypes.php:31
-#: classes/Plugin.php:292
+#: classes/Plugin.php:299
 #: templates/archive-orbis_project.php:36
 #: templates/customer-projects.php:40
 #: templates/projects-table-view.php:33
@@ -382,6 +421,134 @@ msgstr "Geregistreerd"
 #: admin/page-billing.php:170
 msgid "Available"
 msgstr "Beschikbaar"
+
+#: classes/AbilitiesController.php:74
+msgid "Abilities for working with Orbis projects."
+msgstr "Abilities voor het werken met Orbis-projecten."
+
+#: classes/AbilitiesController.php:92
+msgid "HAL links of the project. Each link has an href and a title that describes what the link is for."
+msgstr "HAL-links van het project. Elke link heeft een href en een titel die beschrijft waar de link voor is."
+
+#: classes/AbilitiesController.php:95
+msgid "Orbis project ID, the project_id to use in orbis-tasks/search and orbis-tasks/create."
+msgstr "Orbis-project-ID, de project_id voor orbis-tasks/search en orbis-tasks/create."
+
+#: classes/AbilitiesController.php:101
+msgid "Description of the project. In orbis-projects/search results this is shortened to a plain text excerpt without markup."
+msgstr "Beschrijving van het project. In de resultaten van orbis-projects/search is dit ingekort tot een fragment in platte tekst zonder opmaak."
+
+#: classes/AbilitiesController.php:103
+msgid "Customer of the project, an organization or person from Orbis Contacts."
+msgstr "Klant van het project, een organisatie of persoon uit Orbis Contacts."
+
+#: classes/AbilitiesController.php:112
+msgid "Time budget of the project in seconds."
+msgstr "Tijdsbudget van het project in seconden."
+
+#: classes/AbilitiesController.php:116
+msgid "Time registered on the project in seconds, null when Orbis Timesheets is not active."
+msgstr "Geregistreerde tijd op het project in seconden, null als Orbis Timesheets niet actief is."
+
+#: classes/AbilitiesController.php:124
+msgid "Price of the project, null when it is not set or the current user may not see project prices."
+msgstr "Prijs van het project, null als deze niet is ingesteld of als de huidige gebruiker projectprijzen niet mag zien."
+
+#: classes/AbilitiesController.php:128
+msgid "Number of open tasks of the project, null when Orbis Tasks is not active. Not included in orbis-projects/search results. Use orbis-tasks/search with the project_id for the tasks."
+msgstr "Aantal openstaande taken van het project, null als Orbis Tasks niet actief is. Niet opgenomen in de resultaten van orbis-projects/search. Gebruik orbis-tasks/search met de project_id voor de taken."
+
+#: classes/AbilitiesController.php:135
+msgid "Date up to and including which the project is billed. Not included in orbis-projects/search results."
+msgstr "Datum tot en met wanneer het project is gefactureerd. Niet opgenomen in de resultaten van orbis-projects/search."
+
+#: classes/AbilitiesController.php:143
+msgid "Orbis project ID, the id in the orbis-projects/search output."
+msgstr "Orbis-project-ID, de id in de uitvoer van orbis-projects/search."
+
+#: classes/AbilitiesController.php:148
+msgid "Post ID of the project, the post_id in the orbis-projects/search output."
+msgstr "Bericht-ID van het project, de post_id in de uitvoer van orbis-projects/search."
+
+#: classes/AbilitiesController.php:153
+msgid "URL of the Orbis page of the project, for example a link the user pasted."
+msgstr "URL van de Orbis-pagina van het project, bijvoorbeeld een link die de gebruiker heeft geplakt."
+
+#: classes/AbilitiesController.php:161
+msgid "Search projects"
+msgstr "Projecten zoeken"
+
+#: classes/AbilitiesController.php:162
+msgid "Searches Orbis projects and returns the matching projects with their customer, status, time budget, registered time and invoice details. Examples: the latest 10 projects of a customer are search with the customer name, orderby \"created\" and per_page 10; open projects to register time on are status \"open\". Use orbis-projects/get for the full description and the number of open tasks of a project, orbis-tasks/search with the project_id for the tasks of a project and orbis/search-comments for the comments of a project."
+msgstr "Zoekt Orbis-projecten en geeft de gevonden projecten terug met hun klant, status, tijdsbudget, geregistreerde tijd en factuurgegevens. Voorbeelden: de laatste 10 projecten van een klant zijn search met de klantnaam, orderby \"created\" en per_page 10; open projecten om tijd op te registreren zijn status \"open\". Gebruik orbis-projects/get voor de volledige beschrijving en het aantal openstaande taken van een project, orbis-tasks/search met de project_id voor de taken van een project en orbis/search-comments voor de reacties op een project."
+
+#: classes/AbilitiesController.php:170
+msgid "Search term, matched against the project name and the customer name. A number also matches the Orbis project ID."
+msgstr "Zoekterm, vergeleken met de projectnaam en de klantnaam. Een getal zoekt ook op Orbis-project-ID."
+
+#: classes/AbilitiesController.php:174
+msgid "Limit the results to open projects, finished projects or any project."
+msgstr "Beperk de resultaten tot open projecten, afgeronde projecten of alle projecten."
+
+#: classes/AbilitiesController.php:180
+msgid "Limit the results to projects of this customer: the post ID of the organization or person, for example the post_id in the orbis-organizations/search output."
+msgstr "Beperk de resultaten tot projecten van deze klant: het bericht-ID van de organisatie of persoon, bijvoorbeeld de post_id in de uitvoer van orbis-organizations/search."
+
+#: classes/AbilitiesController.php:185
+msgid "Sort the projects by creation date, modification date or name."
+msgstr "Sorteer de projecten op aanmaakdatum, wijzigingsdatum of naam."
+
+#: classes/AbilitiesController.php:191
+#: classes/ProjectTemplateAbilitiesController.php:191
+msgid "Sort order. Defaults to ascending for the name and descending for the dates."
+msgstr "Sorteervolgorde. Standaard oplopend voor de naam en aflopend voor de datums."
+
+#: classes/AbilitiesController.php:196
+msgid "Maximum number of projects to return."
+msgstr "Maximaal aantal projecten om terug te geven."
+
+#: classes/AbilitiesController.php:203
+#: classes/ProjectTemplateAbilitiesController.php:203
+msgid "Page of results to return."
+msgstr "Pagina met resultaten om terug te geven."
+
+#: classes/AbilitiesController.php:238
+msgid "Get project"
+msgstr "Project ophalen"
+
+#: classes/AbilitiesController.php:239
+msgid "Returns a single Orbis project with the full description and the number of open tasks. Pass exactly one of id, post_id or url: a link to an Orbis project page that the user pastes can be passed as url."
+msgstr "Geeft een enkel Orbis-project terug met de volledige beschrijving en het aantal openstaande taken. Geef precies één van id, post_id of url mee: een link naar een Orbis-projectpagina die de gebruiker plakt kan als url worden meegegeven."
+
+#: classes/AbilitiesController.php:263
+msgid "Update project"
+msgstr "Project wijzigen"
+
+#: classes/AbilitiesController.php:264
+msgid "Updates an Orbis project. Pass exactly one of id, post_id or url. Only the fields in the input are changed, so only pass the fields the user asked to change. Get the project with orbis-projects/get first and pass its modified as expected_modified. Whether the project is invoiced, the date up to which it is billed and the final invoice number can not be changed. The change is kept in the revisions of the project and a comment with the old and new values is added to the project, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input."
+msgstr "Wijzigt een Orbis-project. Geef precies één van id, post_id of url mee. Alleen de velden in de invoer worden gewijzigd, geef dus alleen de velden mee die de gebruiker wil wijzigen. Haal het project eerst op met orbis-projects/get en geef de modified daarvan mee als expected_modified. Of het project is gefactureerd, de datum tot en met wanneer het is gefactureerd en het definitieve factuurnummer kunnen niet worden gewijzigd. De wijziging wordt bewaard in de revisies van het project en aan het project wordt een reactie toegevoegd met de oude en nieuwe waarden, met de AI-provider en het AI-model. AI-assistenten moeten altijd hun AI-provider en -model meegeven in de ai-invoer."
+
+#. translators: %s: project ID, post ID or URL
+#: classes/AbilitiesController.php:438
+#, php-format
+msgid "Project %s not found."
+msgstr "Project %s niet gevonden."
+
+#: classes/AbilitiesController.php:467
+msgid "Pass exactly one of id, post_id or url."
+msgstr "Geef precies één van id, post_id of url mee."
+
+#: classes/AbilitiesController.php:584
+msgid "Orbis page of this project. Show this link to the user so they can open the project directly."
+msgstr "Orbis-pagina van dit project. Toon deze link aan de gebruiker, zodat die het project direct kan openen."
+
+#: classes/AbilitiesController.php:585
+msgid "WordPress admin page to edit this project."
+msgstr "WordPress-beheerpagina om dit project te bewerken."
+
+#: classes/AbilitiesHelper.php:37
+msgid "Media type of the link target, for example \"text/html\"."
+msgstr "Mediatype van het doel van de link, bijvoorbeeld \"text/html\"."
 
 #: classes/Admin.php:70
 #: classes/ContentTypes.php:75
@@ -460,6 +627,56 @@ msgstr "Project aangemaakt vanuit sjabloon: %s."
 msgid "Project created from template."
 msgstr "Project aangemaakt vanuit sjabloon."
 
+#: classes/AuditTrail.php:37
+msgid "Optional explanation of the change, for example the reason. It is added to the comment that logs the change."
+msgstr "Optionele toelichting op de wijziging, bijvoorbeeld de reden. De toelichting wordt toegevoegd aan de reactie die de wijziging vastlegt."
+
+#: classes/AuditTrail.php:41
+msgid "The AI provider and model that made this change. AI assistants must always provide this, with the exact provider and model they run on, so that it is clear which changes were made by which AI model."
+msgstr "De AI-provider en het AI-model waarmee deze wijziging is gemaakt. AI-assistenten moeten dit altijd meegeven, met de exacte provider en het exacte model waarop ze draaien, zodat duidelijk is welke wijzigingen door welk AI-model zijn gemaakt."
+
+#: classes/AuditTrail.php:46
+msgid "ID of the AI provider, for example \"anthropic\", \"openai\" or \"google\"."
+msgstr "ID van de AI-provider, bijvoorbeeld \"anthropic\", \"openai\" of \"google\"."
+
+#: classes/AuditTrail.php:51
+msgid "Name of the AI provider, for example \"Anthropic\", \"OpenAI\" or \"Google\"."
+msgstr "Naam van de AI-provider, bijvoorbeeld \"Anthropic\", \"OpenAI\" of \"Google\"."
+
+#: classes/AuditTrail.php:55
+msgid "ID of the AI model, for example \"claude-opus-4-1\", \"gpt-5\" or \"gemini-2.5-pro\"."
+msgstr "ID van het AI-model, bijvoorbeeld \"claude-opus-4-1\", \"gpt-5\" of \"gemini-2.5-pro\"."
+
+#: classes/AuditTrail.php:60
+msgid "Name of the AI model, for example \"Claude Opus 4.1\", \"GPT-5\" or \"Gemini 2.5 Pro\"."
+msgstr "Naam van het AI-model, bijvoorbeeld \"Claude Opus 4.1\", \"GPT-5\" of \"Gemini 2.5 Pro\"."
+
+#: classes/AuditTrail.php:76
+msgid "The comment that logs the change, null if nothing changed."
+msgstr "De reactie die de wijziging vastlegt, null als er niets is gewijzigd."
+
+#: classes/AuditTrail.php:118
+msgid "The AI provider and model are required: pass the provider_id and model_id of the exact AI provider and model you run on in the ai input."
+msgstr "De AI-provider en het AI-model zijn verplicht: geef de provider_id en model_id van de exacte AI-provider en het exacte AI-model waarop je draait mee in de ai-invoer."
+
+#. translators: 1: field label, 2: old value, 3: new value
+#: classes/AuditTrail.php:137
+#, php-format
+msgid "%1$s: %2$s → %3$s"
+msgstr "%1$s: %2$s → %3$s"
+
+#. translators: %s: field label
+#: classes/AuditTrail.php:155
+#, php-format
+msgid "%s: changed"
+msgstr "%s: gewijzigd"
+
+#. translators: %d: post ID
+#: classes/AuditTrail.php:203
+#, php-format
+msgid "The change of post %d was saved, but the comment that logs the change could not be added. Do not repeat the change."
+msgstr "De wijziging van bericht %d is opgeslagen, maar de reactie die de wijziging vastlegt kon niet worden toegevoegd. Voer de wijziging niet opnieuw uit."
+
 #: classes/BillingMethod.php:41
 msgctxt "billing method"
 msgid "Time and materials"
@@ -512,7 +729,7 @@ msgid "Add New"
 msgstr "Nieuw project"
 
 #: classes/ContentTypes.php:33
-#: classes/Plugin.php:297
+#: classes/Plugin.php:304
 msgid "Add New Project"
 msgstr "Nieuw project toevoegen"
 
@@ -521,7 +738,7 @@ msgid "Edit Project"
 msgstr "Project bewerken"
 
 #: classes/ContentTypes.php:35
-#: classes/Plugin.php:296
+#: classes/Plugin.php:303
 msgid "New Project"
 msgstr "Nieuw project"
 
@@ -538,7 +755,7 @@ msgid "Search Projects"
 msgstr "Projecten zoeken"
 
 #: classes/ContentTypes.php:39
-#: classes/Plugin.php:294
+#: classes/Plugin.php:301
 #: templates/customer-projects.php:113
 msgid "No projects found."
 msgstr "Geen projecten gevonden."
@@ -589,6 +806,7 @@ msgid "projects"
 msgstr "projecten"
 
 #: classes/ContentTypes.php:78
+#: templates/archive-orbis_project_tmpl.php:38
 msgid "Project Template"
 msgstr "Projectsjabloon"
 
@@ -772,42 +990,331 @@ msgctxt "slug"
 msgid "project-status"
 msgstr "project-status"
 
-#: classes/Plugin.php:288
+#: classes/Plugin.php:295
 #: templates/project-persons.php:33
 msgid "Involved Persons"
 msgstr "Betrokken personen"
 
-#: classes/Plugin.php:293
+#: classes/Plugin.php:300
 msgid "Search project"
 msgstr "Zoek project"
 
-#: classes/Plugin.php:295
+#: classes/Plugin.php:302
 msgid "Add Project"
 msgstr "Project toevoegen"
 
-#: classes/Plugin.php:300
+#: classes/Plugin.php:307
 msgid "Person"
 msgstr "Persoon"
 
-#: classes/Plugin.php:301
+#: classes/Plugin.php:308
 msgid "Search person"
 msgstr "Zoek persoon"
 
-#: classes/Plugin.php:302
+#: classes/Plugin.php:309
 msgid "No persons found."
 msgstr "Geen personen gevonden."
 
-#: classes/Plugin.php:303
+#: classes/Plugin.php:310
 msgid "Add Person"
 msgstr "Persoon toevoegen"
 
-#: classes/Plugin.php:304
+#: classes/Plugin.php:311
 msgid "New Person"
 msgstr "Nieuw persoon"
 
-#: classes/Plugin.php:305
+#: classes/Plugin.php:312
 msgid "Add New Person"
 msgstr "Nieuw persoon toevoegen"
+
+#: classes/ProjectFields.php:94
+#: templates/single-orbis_project.php:164
+#: templates/single-orbis_project_tmpl.php:125
+msgid "Status"
+msgstr "Status"
+
+#: classes/ProjectFields.php:148
+#: templates/single-orbis_project.php:38
+#: templates/single-orbis_project_tmpl.php:37
+msgid "Description"
+msgstr "Beschrijving"
+
+#: classes/ProjectFields.php:177
+msgid "Name, at most 128 characters."
+msgstr "Naam, maximaal 128 tekens."
+
+#: classes/ProjectFields.php:183
+msgid "Full description, replaces the current description. It can contain HTML or block editor markup: get the current content first and keep the parts that the user did not ask to change."
+msgstr "Volledige beschrijving, vervangt de huidige beschrijving. Deze kan HTML of blokeditor-markup bevatten: haal eerst de huidige inhoud op en behoud de delen die de gebruiker niet wil wijzigen."
+
+#: classes/ProjectFields.php:187
+msgid "Customer: the post ID of the organization or person, for example the post_id in the orbis-organizations/search output. Null removes the customer."
+msgstr "Klant: het bericht-ID van de organisatie of persoon, bijvoorbeeld de post_id in de uitvoer van orbis-organizations/search. Null verwijdert de klant."
+
+#: classes/ProjectFields.php:192
+msgid "Price in euros, rounded to 2 decimals. Null clears the price. Requires permission to see project prices."
+msgstr "Prijs in euro's, afgerond op 2 decimalen. Null wist de prijs. Vereist het recht om projectprijzen te zien."
+
+#: classes/ProjectFields.php:196
+msgid "Hourly rate in euros, rounded to 2 decimals. Null clears the hourly rate. Requires permission to see project prices."
+msgstr "Uurtarief in euro's, afgerond op 2 decimalen. Null wist het uurtarief. Vereist het recht om projectprijzen te zien."
+
+#: classes/ProjectFields.php:200
+msgid "Time budget in seconds, for example 5400 for 1 hour and 30 minutes."
+msgstr "Tijdsbudget in seconden, bijvoorbeeld 5400 voor 1 uur en 30 minuten."
+
+#: classes/ProjectFields.php:209
+msgid "Billability, null clears it."
+msgstr "Factureerbaarheid, null wist deze."
+
+#: classes/ProjectFields.php:214
+msgid "Billing method: with time_and_materials all registered time is billable at the hourly rate, with fixed_price the price is billed. Null clears it."
+msgstr "Factureringsmethode: bij time_and_materials is alle geregistreerde tijd factureerbaar tegen het uurtarief, bij fixed_price wordt de prijs gefactureerd. Null wist deze."
+
+#: classes/ProjectFields.php:219
+msgid "When the price of a fixed price project is billed. Null clears it."
+msgstr "Wanneer de prijs van een project met een vaste prijs wordt gefactureerd. Null wist dit."
+
+#: classes/ProjectFields.php:224
+msgid "Reference for the invoice, plain text. An empty string clears it."
+msgstr "Referentie voor de factuur, platte tekst. Een lege tekst wist deze."
+
+#: classes/ProjectFields.php:228
+msgid "Description for the invoice line, plain text. An empty string clears it."
+msgstr "Omschrijving voor de factuurregel, platte tekst. Een lege tekst wist deze."
+
+#: classes/ProjectFields.php:235
+msgid "Finish the project or open it again."
+msgstr "Rond het project af of open het opnieuw."
+
+#: classes/ProjectFields.php:241
+msgid "Start date of the project period (YYYY-MM-DD). Null clears it."
+msgstr "Startdatum van de projectperiode (JJJJ-MM-DD). Null wist deze."
+
+#: classes/ProjectFields.php:247
+msgid "End date of the project period, inclusive (YYYY-MM-DD). Null clears it."
+msgstr "Einddatum van de projectperiode, tot en met (JJJJ-MM-DD). Null wist deze."
+
+#: classes/ProjectFields.php:253
+msgid "Name, at most 128 characters. The name and content can contain merge tags that are replaced when a project is created: {start_date_month}, {start_date_year}, {start_date_quarter}, {start_date_week}, {end_date_month}, {end_date_year}, {end_date_quarter} and {end_date_week}."
+msgstr "Naam, maximaal 128 tekens. De naam en inhoud kunnen samenvoegtags bevatten die worden vervangen wanneer een project wordt aangemaakt: {start_date_month}, {start_date_year}, {start_date_quarter}, {start_date_week}, {end_date_month}, {end_date_year}, {end_date_quarter} en {end_date_week}."
+
+#: classes/ProjectFields.php:257
+msgid "Date on which the next project is created from this template (YYYY-MM-DD), not in the past. Null stops creating projects."
+msgstr "Datum waarop het volgende project vanuit dit sjabloon wordt aangemaakt (JJJJ-MM-DD), niet in het verleden. Null stopt het aanmaken van projecten."
+
+#: classes/ProjectFields.php:263
+msgid "Interval between the created projects as relative PHP date format, for example \"+1 month\" or \"+1 year\". It must move the date forward. An empty string clears it, which stops creating projects."
+msgstr "Interval tussen de aangemaakte projecten als relatieve PHP-datumnotatie, bijvoorbeeld \"+1 month\" of \"+1 year\". Het interval moet de datum vooruit zetten. Een lege tekst wist het, waardoor er geen projecten meer worden aangemaakt."
+
+#: classes/ProjectFields.php:268
+msgid "Start date of the created project relative to the creation date, for example \"+0 days\". An empty string clears it."
+msgstr "Startdatum van het aangemaakte project ten opzichte van de aanmaakdatum, bijvoorbeeld \"+0 days\". Een lege tekst wist deze."
+
+#: classes/ProjectFields.php:273
+msgid "End date of the created project relative to the creation date, for example \"+1 month -1 day\". An empty string clears it."
+msgstr "Einddatum van het aangemaakte project ten opzichte van de aanmaakdatum, bijvoorbeeld \"+1 month -1 day\". Een lege tekst wist deze."
+
+#: classes/ProjectFields.php:293
+msgid "Hourly rate, null when it is not set or the current user may not see project prices. Not included in search results."
+msgstr "Uurtarief, null als dit niet is ingesteld of als de huidige gebruiker projectprijzen niet mag zien. Niet opgenomen in zoekresultaten."
+
+#: classes/ProjectFields.php:358
+msgid "The name is required and can have at most 128 characters."
+msgstr "De naam is verplicht en mag maximaal 128 tekens bevatten."
+
+#. translators: %s: post ID
+#: classes/ProjectFields.php:414
+#, php-format
+msgid "No organization or person found with post ID %s."
+msgstr "Geen organisatie of persoon gevonden met bericht-ID %s."
+
+#. translators: %s: date
+#: classes/ProjectFields.php:427
+#, php-format
+msgid "%s is not a valid date, use the format YYYY-MM-DD."
+msgstr "%s is geen geldige datum, gebruik de notatie JJJJ-MM-DD."
+
+#: classes/ProjectFields.php:456
+#: templates/projects-table-view.php:257
+msgid "Yes"
+msgstr "Ja"
+
+#: classes/ProjectFields.php:456
+#: templates/projects-table-view.php:268
+msgid "No"
+msgstr "Nee"
+
+#: classes/ProjectFields.php:457
+msgid "Open"
+msgstr "Open"
+
+#: classes/ProjectTemplateAbilitiesController.php:81
+msgid "HAL links of the project template. Each link has an href and a title that describes what the link is for."
+msgstr "HAL-links van het projectsjabloon. Elke link heeft een href en een titel die beschrijft waar de link voor is."
+
+#: classes/ProjectTemplateAbilitiesController.php:85
+msgid "Name of the project template, can contain merge tags such as {start_date_month}."
+msgstr "Naam van het projectsjabloon, kan samenvoegtags bevatten zoals {start_date_month}."
+
+#: classes/ProjectTemplateAbilitiesController.php:89
+msgid "Description of the project template. In orbis-projects/search-templates results this is shortened to a plain text excerpt without markup."
+msgstr "Beschrijving van het projectsjabloon. In de resultaten van orbis-projects/search-templates is dit ingekort tot een fragment in platte tekst zonder opmaak."
+
+#: classes/ProjectTemplateAbilitiesController.php:91
+msgid "Customer of the created projects, an organization or person from Orbis Contacts."
+msgstr "Klant van de aangemaakte projecten, een organisatie of persoon uit Orbis Contacts."
+
+#: classes/ProjectTemplateAbilitiesController.php:94
+msgid "No projects are created from archived project templates."
+msgstr "Vanuit gearchiveerde projectsjablonen worden geen projecten aangemaakt."
+
+#: classes/ProjectTemplateAbilitiesController.php:98
+msgid "Date on which the next project is created from this template."
+msgstr "Datum waarop het volgende project vanuit dit sjabloon wordt aangemaakt."
+
+#: classes/ProjectTemplateAbilitiesController.php:102
+msgid "Interval between the created projects as relative PHP date format."
+msgstr "Interval tussen de aangemaakte projecten als relatieve PHP-datumnotatie."
+
+#: classes/ProjectTemplateAbilitiesController.php:106
+msgid "Start date of the created project relative to the creation date."
+msgstr "Startdatum van het aangemaakte project ten opzichte van de aanmaakdatum."
+
+#: classes/ProjectTemplateAbilitiesController.php:110
+msgid "End date of the created project relative to the creation date."
+msgstr "Einddatum van het aangemaakte project ten opzichte van de aanmaakdatum."
+
+#: classes/ProjectTemplateAbilitiesController.php:114
+msgid "Preview of the next project, null when no project will be created from this template."
+msgstr "Voorbeeld van het volgende project, null als er geen project vanuit dit sjabloon wordt aangemaakt."
+
+#: classes/ProjectTemplateAbilitiesController.php:123
+msgid "Time budget of the created projects in seconds."
+msgstr "Tijdsbudget van de aangemaakte projecten in seconden."
+
+#: classes/ProjectTemplateAbilitiesController.php:129
+msgid "Price of the created projects, null when it is not set or the current user may not see project prices."
+msgstr "Prijs van de aangemaakte projecten, null als deze niet is ingesteld of als de huidige gebruiker projectprijzen niet mag zien."
+
+#: classes/ProjectTemplateAbilitiesController.php:140
+msgid "Post ID of the project template, the post_id in the orbis-projects/search-templates output."
+msgstr "Bericht-ID van het projectsjabloon, de post_id in de uitvoer van orbis-projects/search-templates."
+
+#: classes/ProjectTemplateAbilitiesController.php:145
+msgid "URL of the Orbis page of the project template, for example a link the user pasted."
+msgstr "URL van de Orbis-pagina van het projectsjabloon, bijvoorbeeld een link die de gebruiker heeft geplakt."
+
+#: classes/ProjectTemplateAbilitiesController.php:162
+msgid "Search project templates"
+msgstr "Projectsjablonen zoeken"
+
+#: classes/ProjectTemplateAbilitiesController.php:163
+msgid "Searches Orbis project templates, from which projects are created periodically, and returns the matching templates with their customer, schedule and time budget. Archived templates are left out by default. Use orbis-projects/get-template for the full description and billing details, and orbis-projects/search for the projects themselves."
+msgstr "Zoekt Orbis-projectsjablonen, waaruit periodiek projecten worden aangemaakt, en geeft de gevonden sjablonen terug met hun klant, schema en tijdsbudget. Gearchiveerde sjablonen worden standaard weggelaten. Gebruik orbis-projects/get-template voor de volledige beschrijving en factureringsgegevens, en orbis-projects/search voor de projecten zelf."
+
+#: classes/ProjectTemplateAbilitiesController.php:171
+msgid "Search term, matched against the name of the project template and the customer name."
+msgstr "Zoekterm, vergeleken met de naam van het projectsjabloon en de klantnaam."
+
+#: classes/ProjectTemplateAbilitiesController.php:175
+msgid "Limit the results to archived (true) or not archived (false) project templates, null for both."
+msgstr "Beperk de resultaten tot gearchiveerde (true) of niet-gearchiveerde (false) projectsjablonen, null voor beide."
+
+#: classes/ProjectTemplateAbilitiesController.php:180
+msgid "Limit the results to project templates of this customer: the post ID of the organization or person, for example the post_id in the orbis-organizations/search output."
+msgstr "Beperk de resultaten tot projectsjablonen van deze klant: het bericht-ID van de organisatie of persoon, bijvoorbeeld de post_id in de uitvoer van orbis-organizations/search."
+
+#: classes/ProjectTemplateAbilitiesController.php:185
+msgid "Sort the project templates by creation date of the template, modification date or name."
+msgstr "Sorteer de projectsjablonen op aanmaakdatum van het sjabloon, wijzigingsdatum of naam."
+
+#: classes/ProjectTemplateAbilitiesController.php:196
+msgid "Maximum number of project templates to return."
+msgstr "Maximaal aantal projectsjablonen om terug te geven."
+
+#: classes/ProjectTemplateAbilitiesController.php:231
+msgid "Get project template"
+msgstr "Projectsjabloon ophalen"
+
+#: classes/ProjectTemplateAbilitiesController.php:232
+msgid "Returns a single Orbis project template with the full description, billing details, schedule and a preview of the next project. Pass exactly one of post_id or url."
+msgstr "Geeft een enkel Orbis-projectsjabloon terug met de volledige beschrijving, factureringsgegevens, het schema en een voorbeeld van het volgende project. Geef precies één van post_id of url mee."
+
+#: classes/ProjectTemplateAbilitiesController.php:249
+msgid "Update project template"
+msgstr "Projectsjabloon wijzigen"
+
+#: classes/ProjectTemplateAbilitiesController.php:250
+msgid "Updates an Orbis project template. Pass exactly one of post_id or url. The changes apply to projects that are created from the template from now on, existing projects do not change. Only the fields in the input are changed, so only pass the fields the user asked to change. Get the template with orbis-projects/get-template first, pass its modified as expected_modified and check next_project in the output after changing the schedule. The change is kept in the revisions of the template and a comment with the old and new values is added to the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input."
+msgstr "Wijzigt een Orbis-projectsjabloon. Geef precies één van post_id of url mee. De wijzigingen gelden voor projecten die vanaf nu vanuit het sjabloon worden aangemaakt, bestaande projecten veranderen niet. Alleen de velden in de invoer worden gewijzigd, geef dus alleen de velden mee die de gebruiker wil wijzigen. Haal het sjabloon eerst op met orbis-projects/get-template, geef de modified daarvan mee als expected_modified en controleer next_project in de uitvoer na het wijzigen van het schema. De wijziging wordt bewaard in de revisies van het sjabloon en aan het sjabloon wordt een reactie toegevoegd met de oude en nieuwe waarden, met de AI-provider en het AI-model. AI-assistenten moeten altijd hun AI-provider en -model meegeven in de ai-invoer."
+
+#: classes/ProjectTemplateAbilitiesController.php:462
+msgid "Pass exactly one of post_id or url."
+msgstr "Geef precies één van post_id of url mee."
+
+#. translators: %s: post ID or URL
+#: classes/ProjectTemplateAbilitiesController.php:481
+#, php-format
+msgid "Project template %s not found."
+msgstr "Projectsjabloon %s niet gevonden."
+
+#: classes/ProjectTemplateAbilitiesController.php:538
+msgid "Orbis page of this project template. Show this link to the user so they can open the project template directly."
+msgstr "Orbis-pagina van dit projectsjabloon. Toon deze link aan de gebruiker, zodat die het projectsjabloon direct kan openen."
+
+#: classes/ProjectTemplateAbilitiesController.php:539
+msgid "WordPress admin page to edit this project template."
+msgstr "WordPress-beheerpagina om dit projectsjabloon te bewerken."
+
+#: classes/ProjectUpdater.php:48
+msgid "The modified date from the get ability. The update is refused when there was a change in the meantime."
+msgstr "De modified-datum van de get-ability. De wijziging wordt geweigerd als er in de tussentijd iets is gewijzigd."
+
+#: classes/ProjectUpdater.php:69
+msgid "You are not allowed to edit this project or project template."
+msgstr "Je mag dit project of projectsjabloon niet bewerken."
+
+#: classes/ProjectUpdater.php:73
+msgid "You are not allowed to change project prices."
+msgstr "Je mag projectprijzen niet wijzigen."
+
+#. translators: 1: expected modification date, 2: current modification date
+#: classes/ProjectUpdater.php:83
+#, php-format
+msgid "There was a change after %1$s (last change: %2$s). Get the current version again and apply the change to that version."
+msgstr "Er is een wijziging gedaan na %1$s (laatste wijziging: %2$s). Haal de huidige versie opnieuw op en pas de wijziging toe op die versie."
+
+#: classes/ProjectUpdater.php:98
+msgid "No fields to update, pass at least one field."
+msgstr "Geen velden om te wijzigen, geef minstens één veld mee."
+
+#: classes/ProjectUpdater.php:133
+#: classes/ProjectUpdater.php:186
+msgid "The end date can not be before the start date."
+msgstr "De einddatum mag niet voor de startdatum liggen."
+
+#: classes/ProjectUpdater.php:150
+msgid "The next creation date can not be in the past."
+msgstr "De volgende aanmaakdatum mag niet in het verleden liggen."
+
+#. translators: %s: date modifier
+#: classes/ProjectUpdater.php:160
+#, php-format
+msgid "\"%s\" is not a valid relative date, use for example \"+1 month\"."
+msgstr "\"%s\" is geen geldige relatieve datum, gebruik bijvoorbeeld \"+1 month\"."
+
+#: classes/ProjectUpdater.php:175
+msgid "The recurrence must move the creation date forward, use for example \"+1 month\"."
+msgstr "De herhaling moet de aanmaakdatum vooruit zetten, gebruik bijvoorbeeld \"+1 month\"."
+
+#: classes/ProjectUpdater.php:279
+msgid "Project template updated."
+msgstr "Projectsjabloon gewijzigd."
+
+#: classes/ProjectUpdater.php:280
+msgid "Project updated."
+msgstr "Project gewijzigd."
 
 #: classes/TemplateController.php:79
 msgid "Project Invoices"
@@ -822,10 +1329,17 @@ msgid "invoices"
 msgstr "facturen"
 
 #: templates/archive-orbis_project.php:45
+#: templates/archive-orbis_project_tmpl.php:49
 #: templates/projects-without-agreement.php:33
 #: templates/single-orbis_project.php:274
+#: templates/single-orbis_project_tmpl.php:193
 msgid "Actions"
 msgstr "Acties"
+
+#: templates/archive-orbis_project_tmpl.php:88
+#: templates/single-orbis_project_tmpl.php:129
+msgid "Archived"
+msgstr "Gearchiveerd"
 
 #: templates/project-invoices.php:19
 msgid "Hours"
@@ -894,17 +1408,10 @@ msgstr "Voeg status toe"
 msgid "%1$s - %2$s"
 msgstr "%1$s - %2$s"
 
-#: templates/projects-table-view.php:257
-msgid "Yes"
-msgstr "Ja"
-
-#: templates/projects-table-view.php:268
-msgid "No"
-msgstr "Nee"
-
 #: templates/projects-table-view.php:280
 #: templates/projects-without-agreement.php:71
 #: templates/single-orbis_project.php:275
+#: templates/single-orbis_project_tmpl.php:194
 msgid "Edit"
 msgstr "Bewerken"
 
@@ -1004,37 +1511,34 @@ msgstr "Zoeken"
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: templates/single-orbis_project.php:38
-msgid "Description"
-msgstr "Beschrijving"
-
 #: templates/single-orbis_project.php:60
 msgid "Project Status"
 msgstr "Projectstatus"
 
 #: templates/single-orbis_project.php:63
+#: templates/single-orbis_project_tmpl.php:57
 msgid "Project budget"
 msgstr "Projectbudget"
 
 #: templates/single-orbis_project.php:99
+#: templates/single-orbis_project_tmpl.php:84
 msgid "Project Details"
 msgstr "Projectdetails"
 
 #: templates/single-orbis_project.php:120
+#: templates/single-orbis_project_tmpl.php:105
 msgid "Posted on"
 msgstr "Geplaatst op"
 
 #: templates/single-orbis_project.php:123
+#: templates/single-orbis_project_tmpl.php:108
 msgid "Posted by"
 msgstr "Geplaatst door"
 
 #: templates/single-orbis_project.php:133
+#: templates/single-orbis_project_tmpl.php:118
 msgid "Agreement"
 msgstr "Akkoord"
-
-#: templates/single-orbis_project.php:164
-msgid "Status"
-msgstr "Status"
 
 #: templates/single-orbis_project.php:172
 msgid "Not finished"
@@ -1045,22 +1549,20 @@ msgid "Not invoiced"
 msgstr "Niet gefactureerd"
 
 #: templates/single-orbis_project.php:192
+#: templates/single-orbis_project_tmpl.php:139
 msgid "Not invoicable"
 msgstr "Niet factureerbaar"
 
 #: templates/single-orbis_project.php:225
+#: templates/single-orbis_project_tmpl.php:172
 msgid "Invoice Header Text"
 msgstr "Factuur koptekst"
 
 #: templates/single-orbis_project.php:226
+#: templates/single-orbis_project_tmpl.php:173
 msgid "Invoice Footer Text"
 msgstr "Factuur voettekst"
 
 #: templates/single-orbis_project.php:253
 msgid "Final Invoice"
 msgstr "Eindfactuur"
-
-#: templates/archive-orbis_project_tmpl.php:88
-#: templates/single-orbis_project_tmpl.php:129
-msgid "Archived"
-msgstr "Gearchiveerd"

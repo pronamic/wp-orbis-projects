@@ -86,7 +86,12 @@ class Plugin {
 
 		new TemplateController();
 
-		( new AbilitiesController() )->setup();
+		( new ProjectRevisions( $this->project_post_type ) )->setup();
+
+		$project_updater = new ProjectUpdater( $this->project_scheduler );
+
+		( new AbilitiesController( $project_updater ) )->setup();
+		( new ProjectTemplateAbilitiesController( $project_updater, $this->project_scheduler ) )->setup();
 
 		if ( \is_admin() ) {
 			$this->admin = new Admin( $this );

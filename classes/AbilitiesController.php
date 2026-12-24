@@ -22,6 +22,19 @@ use WP_Post;
  */
 final class AbilitiesController {
 	/**
+	 * Construct.
+	 *
+	 * @param ProjectUpdater $project_updater Project updater.
+	 */
+	public function __construct(
+		/**
+		 * Project updater.
+		 */
+		private readonly ProjectUpdater $project_updater
+	) {
+	}
+
+	/**
 	 * Setup.
 	 *
 	 * @return void
@@ -43,6 +56,7 @@ final class AbilitiesController {
 	private function mcp_server_tools( array $tools ): array {
 		$tools[] = 'orbis-projects/search';
 		$tools[] = 'orbis-projects/get';
+		$tools[] = 'orbis-projects/update';
 
 		return $tools;
 	}
@@ -72,33 +86,10 @@ final class AbilitiesController {
 			'type' => [ 'string', 'null' ],
 		];
 
-		$nullable_integer = [
-			'type' => [ 'integer', 'null' ],
-		];
-
-		$link_schema = [
-			'type'       => 'object',
-			'properties' => [
-				'href'  => [ 'type' => 'string' ],
-				'title' => [ 'type' => 'string' ],
-				'type'  => [
-					'type'        => 'string',
-					'description' => \__( 'Media type of the link target, for example "text/html".', 'orbis-projects' ),
-				],
-			],
-		];
-
 		$project_schema = [
 			'type'       => 'object',
 			'properties' => [
-				'_links'            => [
-					'type'        => 'object',
-					'description' => \__( 'HAL links of the project. Each link has an href and a title that describes what the link is for.', 'orbis-projects' ),
-					'properties'  => [
-						'self' => $link_schema,
-						'edit' => $link_schema,
-					],
-				],
+				'_links'            => AbilitiesHelper::get_links_schema( \__( 'HAL links of the project. Each link has an href and a title that describes what the link is for.', 'orbis-projects' ) ),
 				'id'                => [
 					'type'        => 'integer',
 					'description' => \__( 'Orbis project ID, the project_id to use in orbis-tasks/search and orbis-tasks/create.', 'orbis-projects' ),
@@ -109,16 +100,7 @@ final class AbilitiesController {
 					'type'        => 'string',
 					'description' => \__( 'Description of the project. In orbis-projects/search results this is shortened to a plain text excerpt without markup.', 'orbis-projects' ),
 				],
-				'customer'          => [
-					'type'        => [ 'object', 'null' ],
-					'description' => \__( 'Customer of the project, an organization or person from Orbis Contacts.', 'orbis-projects' ),
-					'properties'  => [
-						'id'      => [ 'type' => 'integer' ],
-						'post_id' => $nullable_integer,
-						'name'    => [ 'type' => 'string' ],
-						'url'     => $nullable_string,
-					],
-				],
+				'customer'          => AbilitiesHelper::get_customer_schema( \__( 'Customer of the project, an organization or person from Orbis Contacts.', 'orbis-projects' ) ),
 				'status'            => [
 					'type' => 'string',
 					'enum' => [ 'open', 'finished' ],
@@ -148,6 +130,28 @@ final class AbilitiesController {
 				'created'           => [ 'type' => 'string' ],
 				'modified'          => [ 'type' => 'string' ],
 				'comment_count'     => [ 'type' => 'integer' ],
+				'billed_to'         => [
+					'type'        => [ 'string', 'null' ],
+					'description' => \__( 'Date up to and including which the project is billed. Not included in orbis-projects/search results.', 'orbis-projects' ),
+				],
+			] + ProjectFields::get_details_schema(),
+		];
+
+		$identifiers = [
+			'id'      => [
+				'type'        => 'integer',
+				'description' => \__( 'Orbis project ID, the id in the orbis-projects/search output.', 'orbis-projects' ),
+				'minimum'     => 1,
+			],
+			'post_id' => [
+				'type'        => 'integer',
+				'description' => \__( 'Post ID of the project, the post_id in the orbis-projects/search output.', 'orbis-projects' ),
+				'minimum'     => 1,
+			],
+			'url'     => [
+				'type'        => 'string',
+				'description' => \__( 'URL of the Orbis page of the project, for example a link the user pasted.', 'orbis-projects' ),
+				'minLength'   => 1,
 			],
 		];
 
@@ -236,23 +240,7 @@ final class AbilitiesController {
 				'category'            => 'orbis-projects',
 				'input_schema'        => [
 					'type'                 => 'object',
-					'properties'           => [
-						'id'      => [
-							'type'        => 'integer',
-							'description' => \__( 'Orbis project ID, the id in the orbis-projects/search output.', 'orbis-projects' ),
-							'minimum'     => 1,
-						],
-						'post_id' => [
-							'type'        => 'integer',
-							'description' => \__( 'Post ID of the project, the post_id in the orbis-projects/search output.', 'orbis-projects' ),
-							'minimum'     => 1,
-						],
-						'url'     => [
-							'type'        => 'string',
-							'description' => \__( 'URL of the Orbis page of the project, for example a link the user pasted.', 'orbis-projects' ),
-							'minLength'   => 1,
-						],
-					],
+					'properties'           => $identifiers,
 					'additionalProperties' => false,
 				],
 				'output_schema'       => $project_schema,
@@ -262,6 +250,38 @@ final class AbilitiesController {
 					'show_in_rest' => true,
 					'annotations'  => [
 						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					],
+				],
+			]
+		);
+
+		\wp_register_ability(
+			'orbis-projects/update',
+			[
+				'label'               => \__( 'Update project', 'orbis-projects' ),
+				'description'         => \__( 'Updates an Orbis project. Pass exactly one of id, post_id or url. Only the fields in the input are changed, so only pass the fields the user asked to change. Get the project with orbis-projects/get first and pass its modified as expected_modified. Whether the project is invoiced, the date up to which it is billed and the final invoice number can not be changed. The change is kept in the revisions of the project and a comment with the old and new values is added to the project, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input.', 'orbis-projects' ),
+				'category'            => 'orbis-projects',
+				'input_schema'        => [
+					'type'                 => 'object',
+					'required'             => [ 'ai' ],
+					'properties'           => $identifiers + ProjectUpdater::get_input_properties( 'orbis_project' ),
+					'additionalProperties' => false,
+				],
+				'output_schema'       => [
+					'type'       => 'object',
+					'properties' => [
+						'project' => $project_schema,
+						'comment' => AuditTrail::get_output_schema(),
+					],
+				],
+				'execute_callback'    => $this->update_project( ... ),
+				'permission_callback' => fn () => \current_user_can( 'edit_posts' ),
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => false,
 						'destructive' => false,
 						'idempotent'  => true,
 					],
@@ -299,7 +319,7 @@ final class AbilitiesController {
 				(string) $wpdb->prepare( 'post.post_title LIKE %s', $like ),
 			];
 
-			if ( $this->has_contacts() ) {
+			if ( AbilitiesHelper::has_contacts() ) {
 				$search_conditions[] = (string) $wpdb->prepare( 'customer.name LIKE %s', $like );
 			}
 
@@ -326,7 +346,7 @@ final class AbilitiesController {
 		$customer_post_id = \is_int( $input['customer_post_id'] ?? null ) ? $input['customer_post_id'] : null;
 
 		if ( null !== $customer_post_id ) {
-			$conditions[] = $this->has_contacts() ? (string) $wpdb->prepare( 'customer.post_id = %d', $customer_post_id ) : '0 = 1';
+			$conditions[] = AbilitiesHelper::has_contacts() ? (string) $wpdb->prepare( 'customer.post_id = %d', $customer_post_id ) : '0 = 1';
 		}
 
 		$orderby = \is_string( $input['orderby'] ?? null ) ? $input['orderby'] : 'created';
@@ -361,6 +381,72 @@ final class AbilitiesController {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private function get_project( mixed $input = [] ): array|WP_Error {
+		$row = $this->get_project_row( \is_array( $input ) ? $input : [] );
+
+		return $row instanceof WP_Error ? $row : $this->format_project( $row, false );
+	}
+
+	/**
+	 * Update project.
+	 *
+	 * @param mixed $input Input.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function update_project( mixed $input = [] ): array|WP_Error {
+		$input = \is_array( $input ) ? $input : [];
+
+		$row = $this->get_project_row( $input );
+
+		if ( $row instanceof WP_Error ) {
+			return $row;
+		}
+
+		$post = \get_post( (int) $row->post_id );
+
+		if ( ! $post instanceof WP_Post ) {
+			return $this->get_not_found_error( (string) $row->id );
+		}
+
+		$comment = $this->project_updater->update( $post, 'orbis-projects/update', $input );
+
+		if ( $comment instanceof WP_Error ) {
+			return $comment;
+		}
+
+		$project = $this->get_project( [ 'id' => (int) $row->id ] );
+
+		if ( $project instanceof WP_Error ) {
+			return $project;
+		}
+
+		return [
+			'project' => $project,
+			'comment' => $comment,
+		];
+	}
+
+	/**
+	 * Get the error for a project that is not found.
+	 *
+	 * @param string $identifier Project ID, post ID or URL.
+	 * @return WP_Error
+	 */
+	private function get_not_found_error( string $identifier ): WP_Error {
+		return new WP_Error(
+			'orbis_projects_project_not_found',
+			/* translators: %s: project ID, post ID or URL */
+			\sprintf( \__( 'Project %s not found.', 'orbis-projects' ), $identifier ),
+			[ 'status' => 404 ]
+		);
+	}
+
+	/**
+	 * Get the row of the project in the input.
+	 *
+	 * @param array<mixed> $input Input with an id, post_id or url.
+	 * @return object
+	 */
+	private function get_project_row( array $input ): object {
 		global $wpdb;
 
 		/**
@@ -368,8 +454,6 @@ final class AbilitiesController {
 		 *
 		 * @var \wpdb $wpdb
 		 */
-
-		$input = \is_array( $input ) ? $input : [];
 
 		$id      = \is_int( $input['id'] ?? null ) ? $input['id'] : null;
 		$post_id = \is_int( $input['post_id'] ?? null ) ? $input['post_id'] : null;
@@ -386,7 +470,7 @@ final class AbilitiesController {
 		}
 
 		if ( '' !== $url ) {
-			$post_id = $this->get_post_id_by_url( $url );
+			$post_id = AbilitiesHelper::get_post_id_by_url( $url, 'orbis_project' );
 		}
 
 		$condition = ( null === $id )
@@ -398,15 +482,10 @@ final class AbilitiesController {
 		$row = $result['rows'][0] ?? null;
 
 		if ( null === $row || ! \current_user_can( 'read_post', (int) $row->post_id ) ) {
-			return new WP_Error(
-				'orbis_projects_project_not_found',
-				/* translators: %s: project ID, post ID or URL */
-				\sprintf( \__( 'Project %s not found.', 'orbis-projects' ), \implode( '', $identifiers ) ),
-				[ 'status' => 404 ]
-			);
+			return $this->get_not_found_error( \implode( '', $identifiers ) );
 		}
 
-		return $this->format_project( $row, false );
+		return $row;
 	}
 
 	/**
@@ -441,7 +520,7 @@ final class AbilitiesController {
 
 		$join = "$wpdb->orbis_projects AS project INNER JOIN $wpdb->posts AS post ON post.ID = project.post_id";
 
-		if ( $this->has_contacts() ) {
+		if ( AbilitiesHelper::has_contacts() ) {
 			$contacts_table = \Pronamic\Orbis\Contacts\ContactsTable::get_table_name();
 
 			$fields[] = 'customer.id AS customer_id';
@@ -490,7 +569,7 @@ final class AbilitiesController {
 	 * Format project row for ability output.
 	 *
 	 * @param object $row     Database row.
-	 * @param bool   $excerpt Whether to shorten the description to an excerpt and leave out the open task count.
+	 * @param bool   $excerpt Whether to shorten the description to an excerpt and leave out the open task count and billing details.
 	 * @return array<string, mixed>
 	 */
 	private function format_project( object $row, bool $excerpt ): array {
@@ -500,38 +579,19 @@ final class AbilitiesController {
 
 		$content = $post instanceof WP_Post ? $post->post_content : '';
 
-		$links = [
-			'self' => [
-				'href'  => (string) \get_permalink( $post_id ),
-				'title' => \__( 'Orbis page of this project. Show this link to the user so they can open the project directly.', 'orbis-projects' ),
-				'type'  => 'text/html',
-			],
-		];
-
-		$edit_link = \get_edit_post_link( $post_id, 'raw' );
-
-		if ( \is_string( $edit_link ) ) {
-			$links['edit'] = [
-				'href'  => $edit_link,
-				'title' => \__( 'WordPress admin page to edit this project.', 'orbis-projects' ),
-				'type'  => 'text/html',
-			];
-		}
+		$links = AbilitiesHelper::get_links(
+			$post_id,
+			\__( 'Orbis page of this project. Show this link to the user so they can open the project directly.', 'orbis-projects' ),
+			\__( 'WordPress admin page to edit this project.', 'orbis-projects' )
+		);
 
 		$customer = null;
 
 		if ( isset( $row->customer_id, $row->customer_name ) ) {
-			$customer_post_id = null === $row->customer_post_id ? null : (int) $row->customer_post_id;
-
-			$customer = [
-				'id'      => (int) $row->customer_id,
-				'post_id' => $customer_post_id,
-				'name'    => (string) $row->customer_name,
-				'url'     => null === $customer_post_id ? null : (string) \get_permalink( $customer_post_id ),
-			];
+			$customer = AbilitiesHelper::format_customer( (int) $row->customer_id, null === $row->customer_post_id ? null : (int) $row->customer_post_id, (string) $row->customer_name );
 		}
 
-		$price = \current_user_can( 'read_orbis_project_price' ) ? $this->get_meta( $post_id, '_orbis_price' ) : null;
+		$price = \current_user_can( 'read_orbis_project_price' ) ? AbilitiesHelper::get_meta( $post_id, '_orbis_price' ) : null;
 
 		$data = [
 			'_links'            => $links,
@@ -541,8 +601,8 @@ final class AbilitiesController {
 			'content'           => $excerpt ? \wp_html_excerpt( \wp_strip_all_tags( $content ), 500, '…' ) : $content,
 			'customer'          => $customer,
 			'status'            => (bool) $row->finished ? 'finished' : 'open',
-			'start_date'        => $this->get_meta( $post_id, '_orbis_project_start_date' ),
-			'end_date'          => $this->get_meta( $post_id, '_orbis_project_end_date' ),
+			'start_date'        => AbilitiesHelper::get_meta( $post_id, '_orbis_project_start_date' ),
+			'end_date'          => AbilitiesHelper::get_meta( $post_id, '_orbis_project_end_date' ),
 			'available_seconds' => (int) $row->number_seconds,
 			'logged_seconds'    => \property_exists( $row, 'logged_seconds' ) ? (int) $row->logged_seconds : null,
 			'invoicable'        => (bool) $row->invoicable,
@@ -554,6 +614,9 @@ final class AbilitiesController {
 
 		if ( ! $excerpt ) {
 			$data['open_task_count'] = $this->get_open_task_count( (int) $row->id );
+			$data['billed_to']       = AbilitiesHelper::get_meta( $post_id, '_orbis_project_billed_to' );
+
+			$data += ProjectFields::get_details( $post_id );
 		}
 
 		$data['created']       = $post instanceof WP_Post ? $post->post_date : '';
@@ -606,63 +669,5 @@ final class AbilitiesController {
 				$project_id
 			)
 		);
-	}
-
-	/**
-	 * Get the post ID of a project by URL.
-	 *
-	 * When WordPress cannot resolve the URL, for example because the
-	 * URL uses another host, the last segment of the path is used as slug.
-	 *
-	 * @param string $url URL.
-	 * @return int
-	 */
-	private function get_post_id_by_url( string $url ): int {
-		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.url_to_postid_url_to_postid -- Not a VIP site.
-		$post_id = \url_to_postid( $url );
-
-		if ( $post_id > 0 && 'orbis_project' === \get_post_type( $post_id ) ) {
-			return $post_id;
-		}
-
-		$path = \wp_parse_url( $url, PHP_URL_PATH );
-
-		if ( ! \is_string( $path ) ) {
-			return 0;
-		}
-
-		$segments = \array_filter( \explode( '/', $path ), fn ( string $segment ) => '' !== $segment );
-
-		$slug = \end( $segments );
-
-		if ( false === $slug ) {
-			return 0;
-		}
-
-		$post = \get_page_by_path( \sanitize_title( \urldecode( $slug ) ), OBJECT, 'orbis_project' );
-
-		return $post instanceof WP_Post ? $post->ID : 0;
-	}
-
-	/**
-	 * Check if the Orbis Contacts table is available for the project customers.
-	 *
-	 * @return bool
-	 */
-	private function has_contacts(): bool {
-		return \class_exists( \Pronamic\Orbis\Contacts\ContactsTable::class );
-	}
-
-	/**
-	 * Get a post meta value, null when empty.
-	 *
-	 * @param int    $post_id Post ID.
-	 * @param string $key     Meta key.
-	 * @return string|null
-	 */
-	private function get_meta( int $post_id, string $key ): ?string {
-		$value = \get_post_meta( $post_id, $key, true );
-
-		return \is_scalar( $value ) && '' !== (string) $value ? (string) $value : null;
 	}
 }

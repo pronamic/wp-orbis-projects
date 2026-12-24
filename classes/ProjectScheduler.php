@@ -329,6 +329,24 @@ class ProjectScheduler {
 	}
 
 	/**
+	 * Get the date after applying a modifier.
+	 *
+	 * @param string $date     Date (Y-m-d).
+	 * @param string $modifier Date modifier.
+	 * @return string|null Date (Y-m-d), null if the date or modifier is not valid.
+	 */
+	public function get_modified_date( $date, $modifier ) {
+		// Before PHP 8.3 an invalid modifier triggers a warning instead of an exception.
+		if ( \date_parse( $modifier )['error_count'] > 0 ) {
+			return null;
+		}
+
+		$base_date = $this->get_date( $date );
+
+		return null === $base_date ? null : $this->modify_date( $base_date, $modifier )?->format( 'Y-m-d' );
+	}
+
+	/**
 	 * Copy project metadata.
 	 *
 	 * @param int $template_id Template post ID.

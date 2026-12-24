@@ -10,6 +10,32 @@ https://github.com/WordPress/WordPress-Coding-Standards/wiki/Customizable-sniff-
 | `read_orbis_project_agreement` | Allows user to view project agreement. |
 | `read_orbis_project_invoice`   | Allows user to view project invoice.   |
 
+## Abilities
+
+The plugin registers abilities for the WordPress Abilities API and adds them to the tools of the [Orbis MCP Server](https://github.com/pronamic/orbis-mcp-server).
+
+| Ability | Description |
+|---|---|
+| `orbis-projects/search` | Search projects. |
+| `orbis-projects/get` | A project with the full description and billing details. |
+| `orbis-projects/update` | Update the fields of a project that are passed. |
+| `orbis-projects/search-templates` | Search project templates. |
+| `orbis-projects/get-template` | A project template with its schedule and a preview of the next project. |
+| `orbis-projects/update-template` | Update the fields of a project template that are passed. |
+
+The update abilities require an `ai` input with the provider and model of the AI assistant and accept an optional `comment`. Every change is logged as a comment on the project or template and in a revision, both with the AI provider and model as meta (`_orbis_ability_name`, `_orbis_ai_*`). The attribution is not stored on the project template itself, because its meta is copied to the created projects. Changed prices and hourly rates are logged without the amounts, since the comments are visible for users without the `read_orbis_project_price` capability.
+
+The invoice administration (invoiced, billed to and final invoice number) can not be changed through abilities.
+
+## Revisions
+
+The details of projects and project templates are stored as meta in the revisions, also for changes in the WordPress admin, and are restored with them. Left out on purpose:
+
+- The invoice administration, because restoring a revision would undo what was registered when invoicing.
+- The next creation date of project templates, because restoring an old date would create projects again.
+
+Revisions from before the details were kept have no details, restoring them only restores the title and content.
+
 ## Templates
 
 The plugin ships single and archive templates for projects (`orbis_project`) and project templates (`orbis_project_tmpl`), modelled after `single-orbis_project.php` and `archive-orbis_project.php` of the Orbis 5 theme. They are used unless the theme has a template with the same name.
