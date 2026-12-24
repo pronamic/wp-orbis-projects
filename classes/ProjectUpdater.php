@@ -144,12 +144,7 @@ final class ProjectUpdater {
 			return $post_id;
 		}
 
-		// WordPress does not save a revision of new posts.
-		$revision_id = \wp_save_post_revision( $post_id );
-
-		if ( \is_int( $revision_id ) && $revision_id > 0 ) {
-			$this->save_revision_attribution( $revision_id, $attribution );
-		}
+		$this->save_first_revision( $post_id, $attribution );
 
 		$comment = AuditTrail::add( $post_id, \__( 'Project created.', 'orbis-projects' ), $lines, $input, $attribution );
 
@@ -165,6 +160,117 @@ final class ProjectUpdater {
 			'post_id' => $post_id,
 			'comment' => $comment,
 		];
+	}
+
+	/**
+	 * Create the next project of a project template and move the schedule of the template forward.
+	 *
+	 * @param WP_Post      $template     Project template.
+	 * @param string       $ability_name Ability name.
+	 * @param array<mixed> $input        Ability input, with the expected creation date of the template in `creation_date`.
+	 * @return array{post_id: int, comment: array{id: int, date: string, author: string, content: string}}|WP_Error
+	 */
+	public function create_from_template( WP_Post $template, string $ability_name, array $input ): array|WP_Error {
+		$attribution = AuditTrail::get_meta( $ability_name, $input );
+
+		if ( $attribution instanceof WP_Error ) {
+			return $attribution;
+		}
+
+		// The schedule of the template changes as well, the same capability is required in the WordPress admin.
+		if ( ! \current_user_can( 'publish_posts' ) || ! \current_user_can( 'edit_post', $template->ID ) ) {
+			return new WP_Error( 'orbis_projects_cannot_create', \__( 'You are not allowed to create projects.', 'orbis-projects' ), [ 'status' => 403 ] );
+		}
+
+		if ( null !== AbilitiesHelper::get_meta( $template->ID, '_orbis_archived_at' ) ) {
+			return new WP_Error( 'orbis_projects_template_archived', \__( 'This project template is archived.', 'orbis-projects' ), [ 'status' => 400 ] );
+		}
+
+		$creation_date = AbilitiesHelper::get_meta( $template->ID, '_orbis_project_template_creation_date' );
+
+		if ( null === $creation_date ) {
+			return new WP_Error( 'orbis_projects_template_no_creation_date', \__( 'This project template has no creation date set.', 'orbis-projects' ), [ 'status' => 400 ] );
+		}
+
+		if ( null === AbilitiesHelper::get_meta( $template->ID, '_orbis_project_template_creation_date_modifier' ) ) {
+			return new WP_Error( 'orbis_projects_template_no_recurrence', \__( 'This project template has no recurrence set.', 'orbis-projects' ), [ 'status' => 400 ] );
+		}
+
+		$expected_date = $input['creation_date'] ?? null;
+
+		// Prevents that a repeated call creates the project of the next period as well.
+		if ( $expected_date !== $creation_date ) {
+			return new WP_Error(
+				'orbis_projects_template_creation_date_mismatch',
+				\sprintf(
+					/* translators: 1: expected creation date, 2: current creation date */
+					\__( 'The next creation date of the project template is not %1$s but %2$s, the project may already have been created. Get the template again and check with the user before creating another project.', 'orbis-projects' ),
+					\is_string( $expected_date ) ? $expected_date : '—',
+					$creation_date
+				),
+				[ 'status' => 409 ]
+			);
+		}
+
+		$post_id = $this->project_scheduler->create_project_from_template( $template->ID, $creation_date );
+
+		if ( null === $post_id ) {
+			return new WP_Error( 'orbis_projects_template_not_created', \__( 'No project was created from this template.', 'orbis-projects' ), [ 'status' => 500 ] );
+		}
+
+		$this->save_first_revision( $post_id, $attribution );
+
+		$comment = AuditTrail::add(
+			$post_id,
+			/* translators: %s: name of or link to the project or template */
+			\sprintf( \__( 'Project created from template: %s.', 'orbis-projects' ), $template->post_title ),
+			[],
+			$input,
+			$attribution
+		);
+
+		$template_comment = AuditTrail::add(
+			$template->ID,
+			/* translators: %s: name of or link to the project or template */
+			\sprintf( \__( 'Project created from template: %s.', 'orbis-projects' ), \get_post_field( 'post_title', $post_id, 'raw' ) ),
+			[
+				AuditTrail::get_change_line(
+					\__( 'Next Creation Date', 'orbis-projects' ),
+					$creation_date,
+					AbilitiesHelper::get_meta( $template->ID, '_orbis_project_template_creation_date' ) ?? ''
+				),
+			],
+			$input,
+			$attribution
+		);
+
+		if ( $comment instanceof WP_Error ) {
+			return $comment;
+		}
+
+		if ( $template_comment instanceof WP_Error ) {
+			return $template_comment;
+		}
+
+		return [
+			'post_id' => $post_id,
+			'comment' => $comment,
+		];
+	}
+
+	/**
+	 * Save the first revision of a new project, WordPress does not save a revision of new posts.
+	 *
+	 * @param int                   $post_id     Post ID.
+	 * @param array<string, string> $attribution Attribution meta.
+	 * @return void
+	 */
+	private function save_first_revision( int $post_id, array $attribution ): void {
+		$revision_id = \wp_save_post_revision( $post_id );
+
+		if ( \is_int( $revision_id ) && $revision_id > 0 ) {
+			$this->save_revision_attribution( $revision_id, $attribution );
+		}
 	}
 
 	/**

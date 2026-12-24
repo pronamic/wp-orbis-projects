@@ -57,6 +57,7 @@ final class AbilitiesController {
 		$tools[] = 'orbis-projects/search';
 		$tools[] = 'orbis-projects/get';
 		$tools[] = 'orbis-projects/create';
+		$tools[] = 'orbis-projects/create-from-template';
 		$tools[] = 'orbis-projects/update';
 
 		return $tools;
@@ -291,6 +292,48 @@ final class AbilitiesController {
 		);
 
 		\wp_register_ability(
+			'orbis-projects/create-from-template',
+			[
+				'label'               => \__( 'Create project from template', 'orbis-projects' ),
+				'description'         => \__( 'Creates the next project of an Orbis project template now, without waiting for the creation date, and publishes it immediately. The next creation date of the template moves forward by its recurrence, so the project is not created again on the original date. Get the template with orbis-projects/get-template first: next_project is a preview of the project that will be created and creation_date must be passed as creation_date. The template must have a creation date and recurrence and can not be archived. Use orbis-projects/update to change the created project. A comment is added to the project and the template, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input.', 'orbis-projects' ),
+				'category'            => 'orbis-projects',
+				'input_schema'        => [
+					'type'                 => 'object',
+					'required'             => [ 'creation_date', 'ai' ],
+					'properties'           => AbilitiesHelper::get_template_identifiers() + [
+						'creation_date' => [
+							'type'        => 'string',
+							'description' => \__( 'The current creation_date from orbis-projects/get-template (YYYY-MM-DD). The project is not created when the template has another creation date, so a repeated call does not create a second project.', 'orbis-projects' ),
+							'pattern'     => '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
+						],
+					] + AuditTrail::get_input_properties(),
+					'additionalProperties' => false,
+				],
+				'output_schema'       => [
+					'type'       => 'object',
+					'properties' => [
+						'project'            => $project_schema,
+						'comment'            => AuditTrail::get_output_schema(),
+						'next_creation_date' => [
+							'type'        => [ 'string', 'null' ],
+							'description' => \__( 'Date on which the next project is created from this template.', 'orbis-projects' ),
+						],
+					],
+				],
+				'execute_callback'    => $this->create_project_from_template( ... ),
+				'permission_callback' => fn () => \current_user_can( 'publish_posts' ),
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					],
+				],
+			]
+		);
+
+		\wp_register_ability(
 			'orbis-projects/update',
 			[
 				'label'               => \__( 'Update project', 'orbis-projects' ),
@@ -428,10 +471,48 @@ final class AbilitiesController {
 	private function create_project( mixed $input = [] ): array|WP_Error {
 		$result = $this->project_updater->create( 'orbis-projects/create', \is_array( $input ) ? $input : [] );
 
+		return $result instanceof WP_Error ? $result : $this->get_created_output( $result );
+	}
+
+	/**
+	 * Create project from template.
+	 *
+	 * @param mixed $input Input.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function create_project_from_template( mixed $input = [] ): array|WP_Error {
+		$input = \is_array( $input ) ? $input : [];
+
+		$template = AbilitiesHelper::get_template_post( $input );
+
+		if ( $template instanceof WP_Error ) {
+			return $template;
+		}
+
+		$result = $this->project_updater->create_from_template( $template, 'orbis-projects/create-from-template', $input );
+
 		if ( $result instanceof WP_Error ) {
 			return $result;
 		}
 
+		$output = $this->get_created_output( $result );
+
+		if ( $output instanceof WP_Error ) {
+			return $output;
+		}
+
+		$output['next_creation_date'] = AbilitiesHelper::get_meta( $template->ID, '_orbis_project_template_creation_date' );
+
+		return $output;
+	}
+
+	/**
+	 * Get the ability output for a created project.
+	 *
+	 * @param array{post_id: int, comment: array<string, mixed>} $result Result of the project updater.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function get_created_output( array $result ): array|WP_Error {
 		$project = $this->get_project( [ 'post_id' => $result['post_id'] ] );
 
 		if ( $project instanceof WP_Error ) {

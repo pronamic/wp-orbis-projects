@@ -134,18 +134,7 @@ final class ProjectTemplateAbilitiesController {
 			] + ProjectFields::get_details_schema(),
 		];
 
-		$identifiers = [
-			'post_id' => [
-				'type'        => 'integer',
-				'description' => \__( 'Post ID of the project template, the post_id in the orbis-projects/search-templates output.', 'orbis-projects' ),
-				'minimum'     => 1,
-			],
-			'url'     => [
-				'type'        => 'string',
-				'description' => \__( 'URL of the Orbis page of the project template, for example a link the user pasted.', 'orbis-projects' ),
-				'minLength'   => 1,
-			],
-		];
+		$identifiers = AbilitiesHelper::get_template_identifiers();
 
 		$readonly_meta = [
 			'show_in_rest' => true,
@@ -408,7 +397,7 @@ final class ProjectTemplateAbilitiesController {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private function get_template( mixed $input = [] ): array|WP_Error {
-		$post = $this->get_template_post( \is_array( $input ) ? $input : [] );
+		$post = AbilitiesHelper::get_template_post( \is_array( $input ) ? $input : [] );
 
 		return $post instanceof WP_Error ? $post : $this->format_templates( [ $post ], false )[0];
 	}
@@ -422,7 +411,7 @@ final class ProjectTemplateAbilitiesController {
 	private function update_template( mixed $input = [] ): array|WP_Error {
 		$input = \is_array( $input ) ? $input : [];
 
-		$post = $this->get_template_post( $input );
+		$post = AbilitiesHelper::get_template_post( $input );
 
 		if ( $post instanceof WP_Error ) {
 			return $post;
@@ -444,46 +433,6 @@ final class ProjectTemplateAbilitiesController {
 			'template' => $template,
 			'comment'  => $comment,
 		];
-	}
-
-	/**
-	 * Get the post of the project template in the input.
-	 *
-	 * @param array<mixed> $input Input with a post_id or url.
-	 * @return WP_Post|WP_Error
-	 */
-	private function get_template_post( array $input ): WP_Post|WP_Error {
-		$post_id = \is_int( $input['post_id'] ?? null ) ? $input['post_id'] : 0;
-		$url     = \is_string( $input['url'] ?? null ) ? \trim( $input['url'] ) : '';
-
-		if ( ( $post_id > 0 ) === ( '' !== $url ) ) {
-			return new WP_Error(
-				'orbis_projects_invalid_identifier',
-				\__( 'Pass exactly one of post_id or url.', 'orbis-projects' ),
-				[ 'status' => 400 ]
-			);
-		}
-
-		$post = \get_post( '' === $url ? $post_id : AbilitiesHelper::get_post_id_by_url( $url, 'orbis_project_tmpl' ) );
-
-		if (
-			! $post instanceof WP_Post
-				||
-			'orbis_project_tmpl' !== $post->post_type
-				||
-			'publish' !== $post->post_status
-				||
-			! \current_user_can( 'read_post', $post->ID )
-		) {
-			return new WP_Error(
-				'orbis_projects_template_not_found',
-				/* translators: %s: post ID or URL */
-				\sprintf( \__( 'Project template %s not found.', 'orbis-projects' ), '' === $url ? (string) $post_id : $url ),
-				[ 'status' => 404 ]
-			);
-		}
-
-		return $post;
 	}
 
 	/**

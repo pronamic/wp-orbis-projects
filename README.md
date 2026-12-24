@@ -19,6 +19,7 @@ The plugin registers abilities for the WordPress Abilities API and adds them to 
 | `orbis-projects/search` | Search projects. |
 | `orbis-projects/get` | A project with the full description and billing details. |
 | `orbis-projects/create` | Create and publish a project. |
+| `orbis-projects/create-from-template` | Create the next project of a project template now and move its schedule forward. |
 | `orbis-projects/update` | Update the fields of a project that are passed. |
 | `orbis-projects/search-templates` | Search project templates. |
 | `orbis-projects/get-template` | A project template with its schedule and a preview of the next project. |

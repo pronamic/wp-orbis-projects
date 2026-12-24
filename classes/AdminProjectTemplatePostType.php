@@ -285,7 +285,7 @@ class AdminProjectTemplatePostType {
 				<?php if ( null !== $edit_link ) : ?>
 					<?php
 					printf(
-						/* translators: %s: link to the created project */
+						/* translators: %s: name of or link to the project or template */
 						\esc_html__( 'Project created from template: %s.', 'orbis-projects' ),
 						'<a href="' . \esc_url( $edit_link ) . '">' . \esc_html( \get_the_title( $project_id ) ) . '</a>'
 					);

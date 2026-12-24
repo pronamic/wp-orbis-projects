@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Pronamic\Orbis\Projects;
 
+use WP_Error;
 use WP_Post;
 
 /**
@@ -150,6 +151,66 @@ final class AbilitiesHelper {
 		$post = \get_page_by_path( \sanitize_title( \urldecode( $slug ) ), OBJECT, $post_type );
 
 		return $post instanceof WP_Post ? $post->ID : 0;
+	}
+
+	/**
+	 * Get the JSON schema of the input properties that identify a project template.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_template_identifiers(): array {
+		return [
+			'post_id' => [
+				'type'        => 'integer',
+				'description' => \__( 'Post ID of the project template, the post_id in the orbis-projects/search-templates output.', 'orbis-projects' ),
+				'minimum'     => 1,
+			],
+			'url'     => [
+				'type'        => 'string',
+				'description' => \__( 'URL of the Orbis page of the project template, for example a link the user pasted.', 'orbis-projects' ),
+				'minLength'   => 1,
+			],
+		];
+	}
+
+	/**
+	 * Get the post of the project template in the input.
+	 *
+	 * @param array<mixed> $input Input with a post_id or url.
+	 * @return WP_Post|WP_Error
+	 */
+	public static function get_template_post( array $input ): WP_Post|WP_Error {
+		$post_id = \is_int( $input['post_id'] ?? null ) ? $input['post_id'] : 0;
+		$url     = \is_string( $input['url'] ?? null ) ? \trim( $input['url'] ) : '';
+
+		if ( ( $post_id > 0 ) === ( '' !== $url ) ) {
+			return new WP_Error(
+				'orbis_projects_invalid_identifier',
+				\__( 'Pass exactly one of post_id or url.', 'orbis-projects' ),
+				[ 'status' => 400 ]
+			);
+		}
+
+		$post = \get_post( '' === $url ? $post_id : self::get_post_id_by_url( $url, 'orbis_project_tmpl' ) );
+
+		if (
+			! $post instanceof WP_Post
+				||
+			'orbis_project_tmpl' !== $post->post_type
+				||
+			'publish' !== $post->post_status
+				||
+			! \current_user_can( 'read_post', $post->ID )
+		) {
+			return new WP_Error(
+				'orbis_projects_template_not_found',
+				/* translators: %s: post ID or URL */
+				\sprintf( \__( 'Project template %s not found.', 'orbis-projects' ), '' === $url ? (string) $post_id : $url ),
+				[ 'status' => 404 ]
+			);
+		}
+
+		return $post;
 	}
 
 	/**
