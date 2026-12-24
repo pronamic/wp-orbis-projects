@@ -18,7 +18,7 @@ use WP_Post;
 /**
  * Project updater class
  *
- * Updates projects and project templates from ability input. Every change is
+ * Creates projects and updates projects and project templates from ability input. Every change is
  * logged as a comment and as a revision with the AI provider and model.
  */
 final class ProjectUpdater {
@@ -51,6 +51,159 @@ final class ProjectUpdater {
 	}
 
 	/**
+	 * Get the JSON schema of the input properties of the create ability.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_create_input_properties(): array {
+		$properties = ProjectFields::get_input_properties( 'orbis_project' );
+
+		$properties['content']['description'] = \__( 'Description of the project. It can contain HTML or block editor markup.', 'orbis-projects' );
+		$properties['status']['description']  = \__( 'Status of the project, only pass "finished" for a project that is already completed.', 'orbis-projects' );
+		$properties['status']['default']      = 'open';
+
+		return $properties + AuditTrail::get_input_properties();
+	}
+
+	/**
+	 * Create a project.
+	 *
+	 * @param string       $ability_name Ability name.
+	 * @param array<mixed> $input        Ability input.
+	 * @return array{post_id: int, comment: array{id: int, date: string, author: string, content: string}}|WP_Error
+	 */
+	public function create( string $ability_name, array $input ): array|WP_Error {
+		$attribution = AuditTrail::get_meta( $ability_name, $input );
+
+		if ( $attribution instanceof WP_Error ) {
+			return $attribution;
+		}
+
+		if ( ! \current_user_can( 'publish_posts' ) ) {
+			return new WP_Error( 'orbis_projects_cannot_create', \__( 'You are not allowed to create projects.', 'orbis-projects' ), [ 'status' => 403 ] );
+		}
+
+		$price_error = $this->validate_price_permission( $input );
+
+		if ( null !== $price_error ) {
+			return $price_error;
+		}
+
+		// The name is required, a missing name gives the same error as an empty name.
+		$values = ProjectFields::get_input_values( 'orbis_project', $input + [ 'name' => '' ] );
+
+		if ( $values instanceof WP_Error ) {
+			return $values;
+		}
+
+		$error = $this->validate_period(
+			$values,
+			$values + [
+				'start_date' => '',
+				'end_date'   => '',
+			]
+		);
+
+		if ( null !== $error ) {
+			return $error;
+		}
+
+		$meta  = [];
+		$lines = [];
+
+		foreach ( ProjectFields::get_meta_fields( 'orbis_project' ) as $key => $field ) {
+			$value = $values[ $key ] ?? '';
+
+			if ( '' === $value ) {
+				continue;
+			}
+
+			$meta[ $field['meta_key'] ] = $value;
+
+			// The comments are visible for users who may not see project prices.
+			$lines[] = 'amount' === $field['type']
+				? AuditTrail::get_filled_in_line( $field['label'] )
+				: AuditTrail::get_value_line( $field['label'], ProjectFields::format_value( $field['type'], $value ) );
+		}
+
+		// The meta is saved before the `save_post` action, which adds the project to the projects table.
+		$post_id = \wp_insert_post(
+			\wp_slash(
+				[
+					'post_type'    => 'orbis_project',
+					'post_status'  => 'publish',
+					'post_title'   => $values['name'],
+					'post_content' => $values['content'] ?? '',
+					'meta_input'   => $meta,
+				]
+			),
+			true
+		);
+
+		if ( $post_id instanceof WP_Error ) {
+			return $post_id;
+		}
+
+		// WordPress does not save a revision of new posts.
+		$revision_id = \wp_save_post_revision( $post_id );
+
+		if ( \is_int( $revision_id ) && $revision_id > 0 ) {
+			$this->save_revision_attribution( $revision_id, $attribution );
+		}
+
+		$comment = AuditTrail::add( $post_id, \__( 'Project created.', 'orbis-projects' ), $lines, $input, $attribution );
+
+		if ( '1' === ( $values['status'] ?? '' ) ) {
+			\do_action( 'orbis_project_finished_update', $post_id, true );
+		}
+
+		if ( $comment instanceof WP_Error ) {
+			return $comment;
+		}
+
+		return [
+			'post_id' => $post_id,
+			'comment' => $comment,
+		];
+	}
+
+	/**
+	 * Validate that the current user may change the prices in the input.
+	 *
+	 * @param array<mixed> $input Ability input.
+	 * @return WP_Error|null
+	 */
+	private function validate_price_permission( array $input ): ?WP_Error {
+		if ( ! \array_key_exists( 'price', $input ) && ! \array_key_exists( 'hourly_rate', $input ) ) {
+			return null;
+		}
+
+		if ( \current_user_can( 'read_orbis_project_price' ) ) {
+			return null;
+		}
+
+		return new WP_Error( 'orbis_projects_cannot_edit_price', \__( 'You are not allowed to change project prices.', 'orbis-projects' ), [ 'status' => 403 ] );
+	}
+
+	/**
+	 * Save the attribution on a revision.
+	 *
+	 * The attribution is not saved on the post itself, because the meta of
+	 * project templates is copied to the projects created from it. Uses
+	 * `update_metadata()`, `update_post_meta()` would store the meta of a
+	 * revision on its parent post.
+	 *
+	 * @param int                   $revision_id Revision ID.
+	 * @param array<string, string> $attribution Attribution meta.
+	 * @return void
+	 */
+	private function save_revision_attribution( int $revision_id, array $attribution ): void {
+		foreach ( $attribution as $meta_key => $meta_value ) {
+			\update_metadata( 'post', $revision_id, $meta_key, \wp_slash( $meta_value ) );
+		}
+	}
+
+	/**
 	 * Update a project or project template.
 	 *
 	 * @param WP_Post      $post         Post.
@@ -69,8 +222,10 @@ final class ProjectUpdater {
 			return new WP_Error( 'orbis_projects_cannot_edit', \__( 'You are not allowed to edit this project or project template.', 'orbis-projects' ), [ 'status' => 403 ] );
 		}
 
-		if ( ( \array_key_exists( 'price', $input ) || \array_key_exists( 'hourly_rate', $input ) ) && ! \current_user_can( 'read_orbis_project_price' ) ) {
-			return new WP_Error( 'orbis_projects_cannot_edit_price', \__( 'You are not allowed to change project prices.', 'orbis-projects' ), [ 'status' => 403 ] );
+		$price_error = $this->validate_price_permission( $input );
+
+		if ( null !== $price_error ) {
+			return $price_error;
 		}
 
 		$expected_modified = $input['expected_modified'] ?? null;
@@ -263,16 +418,8 @@ final class ProjectUpdater {
 			return $result;
 		}
 
-		/*
-		 * The attribution is not saved on the post itself, because the meta of
-		 * project templates is copied to the projects created from it. Uses
-		 * `update_metadata()`, `update_post_meta()` would store the meta of a
-		 * revision on its parent post.
-		 */
 		if ( null !== $revision_id ) {
-			foreach ( $attribution as $meta_key => $meta_value ) {
-				\update_metadata( 'post', $revision_id, $meta_key, \wp_slash( $meta_value ) );
-			}
+			$this->save_revision_attribution( $revision_id, $attribution );
 		}
 
 		$text = 'orbis_project_tmpl' === $post->post_type

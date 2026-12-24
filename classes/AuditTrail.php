@@ -158,6 +158,38 @@ final class AuditTrail {
 	}
 
 	/**
+	 * Get the log line of a field of a new post.
+	 *
+	 * @param string $label Label of the field.
+	 * @param string $value Value.
+	 * @return string
+	 */
+	public static function get_value_line( string $label, string $value ): string {
+		return \sprintf(
+			/* translators: 1: field label, 2: value */
+			\__( '%1$s: %2$s', 'orbis-projects' ),
+			$label,
+			$value
+		);
+	}
+
+	/**
+	 * Get the log line of a field of a new post without the value.
+	 *
+	 * For values that not every reader of the comments may see.
+	 *
+	 * @param string $label Label of the field.
+	 * @return string
+	 */
+	public static function get_filled_in_line( string $label ): string {
+		return \sprintf(
+			/* translators: %s: field label */
+			\__( '%s: filled in', 'orbis-projects' ),
+			$label
+		);
+	}
+
+	/**
 	 * Add a comment that logs a change.
 	 *
 	 * Uses `wp_insert_comment()`, because `wp_new_comment()` rejects

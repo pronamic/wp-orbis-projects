@@ -56,6 +56,7 @@ final class AbilitiesController {
 	private function mcp_server_tools( array $tools ): array {
 		$tools[] = 'orbis-projects/search';
 		$tools[] = 'orbis-projects/get';
+		$tools[] = 'orbis-projects/create';
 		$tools[] = 'orbis-projects/update';
 
 		return $tools;
@@ -258,6 +259,38 @@ final class AbilitiesController {
 		);
 
 		\wp_register_ability(
+			'orbis-projects/create',
+			[
+				'label'               => \__( 'Create project', 'orbis-projects' ),
+				'description'         => \__( 'Creates an Orbis project and publishes it immediately, so tasks and time registrations can be added to it. Every call creates a new project: use orbis-projects/search first to check that the project does not exist yet. Look up the customer with orbis-organizations/search or orbis-persons/search and pass its post_id as customer_post_id. Only pass the details the user gave, do not make up a price, time budget or period. A comment with the details is added to the project, with the AI provider and model. AI assistants must always pass their AI provider and model in the ai input.', 'orbis-projects' ),
+				'category'            => 'orbis-projects',
+				'input_schema'        => [
+					'type'                 => 'object',
+					'required'             => [ 'name', 'ai' ],
+					'properties'           => ProjectUpdater::get_create_input_properties(),
+					'additionalProperties' => false,
+				],
+				'output_schema'       => [
+					'type'       => 'object',
+					'properties' => [
+						'project' => $project_schema,
+						'comment' => AuditTrail::get_output_schema(),
+					],
+				],
+				'execute_callback'    => $this->create_project( ... ),
+				'permission_callback' => fn () => \current_user_can( 'publish_posts' ),
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					],
+				],
+			]
+		);
+
+		\wp_register_ability(
 			'orbis-projects/update',
 			[
 				'label'               => \__( 'Update project', 'orbis-projects' ),
@@ -384,6 +417,36 @@ final class AbilitiesController {
 		$row = $this->get_project_row( \is_array( $input ) ? $input : [] );
 
 		return $row instanceof WP_Error ? $row : $this->format_project( $row, false );
+	}
+
+	/**
+	 * Create project.
+	 *
+	 * @param mixed $input Input.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	private function create_project( mixed $input = [] ): array|WP_Error {
+		$result = $this->project_updater->create( 'orbis-projects/create', \is_array( $input ) ? $input : [] );
+
+		if ( $result instanceof WP_Error ) {
+			return $result;
+		}
+
+		$project = $this->get_project( [ 'post_id' => $result['post_id'] ] );
+
+		if ( $project instanceof WP_Error ) {
+			return new WP_Error(
+				'orbis_projects_create_incomplete',
+				/* translators: %d: post ID */
+				\sprintf( \__( 'The project was created with post ID %d, but it could not be retrieved. Do not create the project again.', 'orbis-projects' ), $result['post_id'] ),
+				[ 'status' => 500 ]
+			);
+		}
+
+		return [
+			'project' => $project,
+			'comment' => $result['comment'],
+		];
 	}
 
 	/**
