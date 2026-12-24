@@ -21,6 +21,7 @@ class QueryProcessor {
 		\add_action( 'pre_get_posts', $this->pre_get_posts_custom_orderby( ... ) );
 
 		\add_filter( 'posts_clauses', $this->posts_clauses( ... ), 10, 2 );
+		\add_filter( 'posts_clauses', $this->project_template_posts_clauses( ... ), 10, 2 );
 
 		\add_filter( 'rest_orbis_project_query', $this->rest_query( ... ), 10, 2 );
 	}
@@ -196,6 +197,37 @@ class QueryProcessor {
 		$pieces['fields'] .= $fields;
 		$pieces['join']   .= $join;
 		$pieces['where']  .= $where;
+
+		return $pieces;
+	}
+
+	/**
+	 * Project template posts clauses.
+	 *
+	 * Project templates have no row in the projects table, so the customer
+	 * is joined through the post meta.
+	 *
+	 * @param array     $pieces Pieces.
+	 * @param \WP_Query $query  Query.
+	 * @return array
+	 */
+	public function project_template_posts_clauses( $pieces, $query ) {
+		global $wpdb;
+
+		if ( 'orbis_project_tmpl' !== $query->get( 'post_type' ) ) {
+			return $pieces;
+		}
+
+		if ( ! \class_exists( \Pronamic\Orbis\Contacts\ContactsTable::class ) ) {
+			return $pieces;
+		}
+
+		$contacts_table = \Pronamic\Orbis\Contacts\ContactsTable::get_table_name();
+
+		$pieces['fields'] .= ', customer.id AS customer_id, customer.name AS customer_name, customer.post_id AS customer_post_id';
+
+		$pieces['join'] .= " LEFT JOIN $wpdb->postmeta AS customer_meta ON customer_meta.post_id = $wpdb->posts.ID AND customer_meta.meta_key = '_orbis_project_customer_id'";
+		$pieces['join'] .= " LEFT JOIN $contacts_table AS customer ON customer.id = CAST( customer_meta.meta_value AS UNSIGNED )";
 
 		return $pieces;
 	}

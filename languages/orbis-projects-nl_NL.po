@@ -1059,3 +1059,8 @@ msgstr "Factuur voettekst"
 #: templates/single-orbis_project.php:253
 msgid "Final Invoice"
 msgstr "Eindfactuur"
+
+#: templates/archive-orbis_project_tmpl.php:88
+#: templates/single-orbis_project_tmpl.php:129
+msgid "Archived"
+msgstr "Gearchiveerd"

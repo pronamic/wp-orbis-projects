@@ -109,7 +109,8 @@ class TemplateController {
 	 * Template include.
 	 *
 	 * Uses the report templates of this plugin for the report routes and the
-	 * single and archive project templates, unless the theme has one.
+	 * single and archive templates of projects and project templates, unless
+	 * the theme has one.
 	 *
 	 * @param string $template Template.
 	 * @return string
@@ -131,6 +132,14 @@ class TemplateController {
 
 		if ( \is_post_type_archive( 'orbis_project' ) && '' === \locate_template( 'archive-orbis_project.php' ) ) {
 			return __DIR__ . '/../templates/archive-orbis_project.php';
+		}
+
+		if ( \is_singular( 'orbis_project_tmpl' ) && '' === \locate_template( 'single-orbis_project_tmpl.php' ) ) {
+			return __DIR__ . '/../templates/single-orbis_project_tmpl.php';
+		}
+
+		if ( \is_post_type_archive( 'orbis_project_tmpl' ) && '' === \locate_template( 'archive-orbis_project_tmpl.php' ) ) {
+			return __DIR__ . '/../templates/archive-orbis_project_tmpl.php';
 		}
 
 		return $template;
